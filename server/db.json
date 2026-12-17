@@ -1,0 +1,324 @@
+{
+  "budget": {
+    "monthlyIncome": 177000,
+    "monthlyLimit": 85000,
+    "monthlyBudget": 85000,
+    "emergencyFundTarget": 510000,
+    "emergencyFundCurrent": 385000,
+    "categories": {
+      "Rent & Housing": 43000,
+      "Food & Swiggy/Zomato": 9500,
+      "Groceries": 8500,
+      "Petrol & Travel": 7500,
+      "UPI Transfers": 6000,
+      "Mobile & Bills": 2500,
+      "Shopping": 5500
+    }
+  },
+  "goals": [
+    {
+      "id": "goal-1",
+      "title": "6-Month Emergency Fund",
+      "category": "Safety Net",
+      "targetAmount": 510000,
+      "currentAmount": 385000,
+      "monthlyContribution": 15000,
+      "targetDate": "Sep 2027",
+      "instrument": "IDFC Sweep FD + Parag Parikh Liquid Fund"
+    },
+    {
+      "id": "goal-2",
+      "title": "Bengaluru Home Downpayment",
+      "category": "Real Estate",
+      "targetAmount": 3500000,
+      "currentAmount": 1160000,
+      "monthlyContribution": 28000,
+      "targetDate": "Dec 2030",
+      "instrument": "Parag Parikh Flexi Cap + Arbitrage Fund"
+    },
+    {
+      "id": "goal-3",
+      "title": "Tata Nexon EV Upgrade",
+      "category": "Vehicle",
+      "targetAmount": 1400000,
+      "currentAmount": 420000,
+      "monthlyContribution": 12000,
+      "targetDate": "Mar 2029",
+      "instrument": "Conservative Hybrid Mutual Fund"
+    },
+    {
+      "id": "goal-4",
+      "title": "Vietnam & Bali Workation",
+      "category": "Travel",
+      "targetAmount": 180000,
+      "currentAmount": 142000,
+      "monthlyContribution": 9500,
+      "targetDate": "Apr 2027",
+      "instrument": "Liquid Mutual Fund"
+    },
+    {
+      "id": "goal-5",
+      "title": "FIRE Corpus (Age 48)",
+      "category": "Retirement",
+      "targetAmount": 45000000,
+      "currentAmount": 2430000,
+      "monthlyContribution": 48000,
+      "targetDate": "2045",
+      "instrument": "Nifty 50 Index + EPF + SGB + Flexi Cap"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "txn-101",
+      "date": "2026-12-17",
+      "description": "Swiggy Food Delivery - Meghana Biryani",
+      "amount": -845,
+      "type": "expense",
+      "category": "Food & Swiggy/Zomato",
+      "mode": "UPI"
+    },
+    {
+      "id": "txn-102",
+      "date": "2026-12-16",
+      "description": "IndianOil Petrol Station Indiranagar",
+      "amount": -2400,
+      "type": "expense",
+      "category": "Petrol & Travel",
+      "mode": "UPI"
+    },
+    {
+      "id": "txn-103",
+      "date": "2026-12-15",
+      "description": "Quant Small Cap SIP (Zerodha Coin)",
+      "amount": -8000,
+      "type": "expense",
+      "category": "SIP & Investments",
+      "mode": "Auto-Debit"
+    },
+    {
+      "id": "txn-104",
+      "date": "2026-12-14",
+      "description": "Zomato - Truffles Koramangala",
+      "amount": -1290,
+      "type": "expense",
+      "category": "Food & Swiggy/Zomato",
+      "mode": "UPI"
+    },
+    {
+      "id": "txn-105",
+      "date": "2026-12-13",
+      "description": "Rohan Verma (Splitwise Dinner & Badminton)",
+      "amount": -1850,
+      "type": "expense",
+      "category": "UPI Transfers",
+      "mode": "UPI"
+    },
+    {
+      "id": "txn-106",
+      "date": "2026-12-12",
+      "description": "Blinkit Morning Groceries & Milk",
+      "amount": -3450,
+      "type": "expense",
+      "category": "Groceries",
+      "mode": "UPI"
+    },
+    {
+      "id": "txn-107",
+      "date": "2026-12-11",
+      "description": "Swiggy Late-Night Order & Chai Point",
+      "amount": -11315,
+      "type": "expense",
+      "category": "Food & Swiggy/Zomato",
+      "mode": "UPI"
+    },
+    {
+      "id": "txn-108",
+      "date": "2026-12-10",
+      "description": "Parag Parikh Flexi Cap SIP",
+      "amount": -15000,
+      "type": "expense",
+      "category": "SIP & Investments",
+      "mode": "Auto-Debit"
+    },
+    {
+      "id": "txn-109",
+      "date": "2026-12-09",
+      "description": "Airtel Black & JioFiber Mobile Recharge",
+      "amount": -1798,
+      "type": "expense",
+      "category": "Mobile & Bills",
+      "mode": "UPI"
+    },
+    {
+      "id": "txn-110",
+      "date": "2026-12-08",
+      "description": "Myntra Winter Jacket & Sneakers",
+      "amount": -6000,
+      "type": "expense",
+      "category": "Shopping",
+      "mode": "Credit Card"
+    },
+    {
+      "id": "txn-111",
+      "date": "2026-12-07",
+      "description": "Freelance Product Advisory Payout",
+      "amount": 12000,
+      "type": "income",
+      "category": "Freelance",
+      "mode": "NEFT"
+    },
+    {
+      "id": "txn-112",
+      "date": "2026-12-06",
+      "description": "Zepto Weekly Vegetables & Dairy",
+      "amount": -4400,
+      "type": "expense",
+      "category": "Groceries",
+      "mode": "UPI"
+    },
+    {
+      "id": "txn-113",
+      "date": "2026-12-05",
+      "description": "UTI Nifty 50 Index Direct SIP",
+      "amount": -20000,
+      "type": "expense",
+      "category": "SIP & Investments",
+      "mode": "Auto-Debit"
+    },
+    {
+      "id": "txn-114",
+      "date": "2026-12-04",
+      "description": "Namma Metro & Uber Airport Cab",
+      "amount": -4450,
+      "type": "expense",
+      "category": "Petrol & Travel",
+      "mode": "UPI"
+    },
+    {
+      "id": "txn-115",
+      "date": "2026-12-03",
+      "description": "Ramesh Rao (Indiranagar 2BHK Rent)",
+      "amount": -38000,
+      "type": "expense",
+      "category": "Rent & Housing",
+      "mode": "NEFT"
+    },
+    {
+      "id": "txn-116",
+      "date": "2026-12-02",
+      "description": "BESCOM Electricity & Society Maintenance",
+      "amount": -4850,
+      "type": "expense",
+      "category": "Rent & Housing",
+      "mode": "UPI"
+    },
+    {
+      "id": "txn-117",
+      "date": "2026-12-01",
+      "description": "Monthly Salary Credit - TechCorp India",
+      "amount": 165000,
+      "type": "income",
+      "category": "Salary",
+      "mode": "NEFT"
+    },
+    {
+      "id": "txn-118",
+      "date": "2026-11-28",
+      "description": "Swiggy & Zomato November Orders",
+      "amount": -9800,
+      "type": "expense",
+      "category": "Food & Swiggy/Zomato",
+      "mode": "UPI"
+    },
+    {
+      "id": "txn-119",
+      "date": "2026-11-15",
+      "description": "Mutual Fund SIPs (Nifty 50 + Flexi + Small Cap)",
+      "amount": -43000,
+      "type": "expense",
+      "category": "SIP & Investments",
+      "mode": "Auto-Debit"
+    },
+    {
+      "id": "txn-120",
+      "date": "2026-11-03",
+      "description": "Indiranagar House Rent & BESCOM",
+      "amount": -42500,
+      "type": "expense",
+      "category": "Rent & Housing",
+      "mode": "NEFT"
+    },
+    {
+      "id": "txn-121",
+      "date": "2026-11-01",
+      "description": "Monthly Salary Credit - TechCorp India",
+      "amount": 165000,
+      "type": "income",
+      "category": "Salary",
+      "mode": "NEFT"
+    },
+    {
+      "id": "txn-122",
+      "date": "2026-10-22",
+      "description": "Diwali Gifts, Sweets & Electronics",
+      "amount": -18500,
+      "type": "expense",
+      "category": "Shopping",
+      "mode": "Credit Card"
+    },
+    {
+      "id": "txn-123",
+      "date": "2026-10-10",
+      "description": "Mutual Fund SIPs + PPF",
+      "amount": -48000,
+      "type": "expense",
+      "category": "SIP & Investments",
+      "mode": "Auto-Debit"
+    },
+    {
+      "id": "txn-124",
+      "date": "2026-10-03",
+      "description": "Indiranagar House Rent & Utilities",
+      "amount": -42900,
+      "type": "expense",
+      "category": "Rent & Housing",
+      "mode": "NEFT"
+    },
+    {
+      "id": "txn-125",
+      "date": "2026-10-01",
+      "description": "Monthly Salary + Diwali Bonus",
+      "amount": 185000,
+      "type": "income",
+      "category": "Salary",
+      "mode": "NEFT"
+    },
+    {
+      "id": "txn-126",
+      "date": "2026-09-10",
+      "description": "Mutual Fund SIPs",
+      "amount": -45000,
+      "type": "expense",
+      "category": "SIP & Investments",
+      "mode": "Auto-Debit"
+    },
+    {
+      "id": "txn-127",
+      "date": "2026-09-03",
+      "description": "Indiranagar House Rent & Groceries",
+      "amount": -49500,
+      "type": "expense",
+      "category": "Rent & Housing",
+      "mode": "NEFT"
+    },
+    {
+      "id": "txn-128",
+      "date": "2026-09-01",
+      "description": "Monthly Salary Credit - TechCorp India",
+      "amount": 165000,
+      "type": "income",
+      "category": "Salary",
+      "mode": "NEFT"
+    }
+  ]
+}

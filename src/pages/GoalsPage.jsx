@@ -1,0 +1,345 @@
+import React, { useState } from 'react';
+import {
+  Target,
+  Plus,
+  Trash2,
+  TrendingUp,
+  Calendar,
+  CheckCircle2,
+  AlertTriangle,
+  Loader2,
+  X,
+} from 'lucide-react';
+import { ErrorBanner, LoadingState } from '../components/BackendStatusBanner';
+import { formatCompactINR, formatINR } from '../utils/formatINR';
+
+export default function GoalsPage({
+  goals,
+  loading,
+  error,
+  onRetry,
+  onAddGoal,
+  onDeleteGoal,
+}) {
+  const [showForm, setShowForm] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [actionError, setActionError] = useState(null);
+
+  const [form, setForm] = useState({
+    title: '',
+    category: 'Safety Net',
+    targetAmount: '',
+    currentAmount: '',
+    monthlyContribution: '',
+    targetDate: 'Dec 2028',
+    instrument: 'Mutual Fund SIP',
+  });
+
+  const totalGoalTarget = goals.reduce((s, g) => s + g.targetAmount, 0);
+  const totalGoalSaved = goals.reduce((s, g) => s + g.currentAmount, 0);
+  const totalMonthlySIP = goals.reduce((s, g) => s + g.monthlyContribution, 0);
+
+  const handleCreateGoal = async (e) => {
+    e.preventDefault();
+    const target = Number(form.targetAmount);
+    const current = Number(form.currentAmount) || 0;
+    const monthly = Number(form.monthlyContribution) || 5000;
+    if (!form.title.trim() || !target || target <= 0) return;
+
+    setSubmitting(true);
+    setActionError(null);
+    try {
+      await onAddGoal({
+        title: form.title.trim(),
+        name: form.title.trim(),
+        category: form.category,
+        targetAmount: target,
+        currentAmount: Math.min(current, target),
+        monthlyContribution: monthly,
+        targetDate: form.targetDate,
+        instrument: form.instrument,
+      });
+
+      setForm({
+        title: '',
+        category: 'Safety Net',
+        targetAmount: '',
+        currentAmount: '',
+        monthlyContribution: '',
+        targetDate: 'Dec 2028',
+        instrument: 'Mutual Fund SIP',
+      });
+      setShowForm(false);
+    } catch (err) {
+      setActionError(err.message || 'Could not create goal.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    setDeletingId(id);
+    setActionError(null);
+    try {
+      await onDeleteGoal(id);
+    } catch (err) {
+      setActionError(err.message || 'Could not delete goal.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  if (loading && goals.length === 0) {
+    return (
+      <div className="space-y-4">
+        <ErrorBanner error={error} onRetry={onRetry} />
+        <LoadingState label="Loading your financial goals..." />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <ErrorBanner error={error} onRetry={onRetry} />
+
+      {/* Header Summary */}
+      <div className="rounded-2xl bg-[#111827] border border-slate-800/90 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
+            <Target className="w-5 h-5 text-emerald-400" />
+            Financial Goals &amp; Milestones
+          </h2>
+          <p className="text-xs text-slate-400 mt-1">
+            Saved{' '}
+            <span className="text-emerald-400 font-semibold">
+              {formatCompactINR(totalGoalSaved)}
+            </span>{' '}
+            across {goals.length} goals (Target {formatCompactINR(totalGoalTarget)} · Monthly{' '}
+            <span className="text-slate-200 font-medium">{formatINR(totalMonthlySIP)}</span>)
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowForm((prev) => !prev)}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors"
+        >
+          {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+          {showForm ? 'Cancel' : 'Add Goal'}
+        </button>
+      </div>
+
+      {actionError && (
+        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
+          {actionError}
+        </div>
+      )}
+
+      {/* Add Goal Form */}
+      {showForm && (
+        <form
+          onSubmit={handleCreateGoal}
+          className="rounded-2xl bg-[#111827] border border-emerald-500/30 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3"
+        >
+          <div className="lg:col-span-2">
+            <label className="block text-[11px] text-slate-400 mb-1">Goal Name</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g., Emergency Fund, Home Downpayment"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className="w-full rounded-xl bg-[#0B0F19] border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-slate-400 mb-1">Category</label>
+            <select
+              value={form.category}
+              onChange={(e) => setForm({ ...form, category: e.target.value })}
+              className="w-full rounded-xl bg-[#0B0F19] border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+            >
+              <option value="Safety Net">Safety Net</option>
+              <option value="Real Estate">Real Estate</option>
+              <option value="Retirement">Retirement</option>
+              <option value="Vehicle">Vehicle</option>
+              <option value="Travel">Travel</option>
+              <option value="Lifestyle">Lifestyle</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] text-slate-400 mb-1">Target Amount (₹)</label>
+            <input
+              type="number"
+              required
+              min="1000"
+              placeholder="500000"
+              value={form.targetAmount}
+              onChange={(e) => setForm({ ...form, targetAmount: e.target.value })}
+              className="w-full rounded-xl bg-[#0B0F19] border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-slate-400 mb-1">Saved So Far (₹)</label>
+            <input
+              type="number"
+              min="0"
+              placeholder="100000"
+              value={form.currentAmount}
+              onChange={(e) => setForm({ ...form, currentAmount: e.target.value })}
+              className="w-full rounded-xl bg-[#0B0F19] border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-slate-400 mb-1">Monthly SIP (₹)</label>
+            <input
+              type="number"
+              min="0"
+              placeholder="15000"
+              value={form.monthlyContribution}
+              onChange={(e) => setForm({ ...form, monthlyContribution: e.target.value })}
+              className="w-full rounded-xl bg-[#0B0F19] border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div className="lg:col-span-2">
+            <label className="block text-[11px] text-slate-400 mb-1">Target Date</label>
+            <input
+              type="text"
+              placeholder="Dec 2028"
+              value={form.targetDate}
+              onChange={(e) => setForm({ ...form, targetDate: e.target.value })}
+              className="w-full rounded-xl bg-[#0B0F19] border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div className="lg:col-span-3">
+            <label className="block text-[11px] text-slate-400 mb-1">Investment Instrument</label>
+            <input
+              type="text"
+              placeholder="e.g., Liquid Fund / Nifty 50 Index"
+              value={form.instrument}
+              onChange={(e) => setForm({ ...form, instrument: e.target.value })}
+              className="w-full rounded-xl bg-[#0B0F19] border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div className="flex items-end">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-semibold text-xs py-2.5 transition-colors"
+            >
+              {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {submitting ? 'Saving...' : 'Save Goal'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Goals Grid */}
+      {goals.length === 0 ? (
+        <div className="rounded-2xl bg-[#111827] border border-slate-800/90 p-10 text-center text-xs text-slate-400">
+          No goals found in the database. Click <span className="text-emerald-400 font-semibold">Add Goal</span> to create your first milestone.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {goals.map((goal) => {
+            const pct =
+              goal.targetAmount > 0
+                ? Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100))
+                : 0;
+            const isCompleted = goal.targetAmount > 0 && goal.currentAmount >= goal.targetAmount;
+            const isBehind = pct < 35 && !isCompleted;
+            const isDeleting = deletingId === goal.id;
+
+            return (
+              <div
+                key={goal.id}
+                className={`rounded-2xl bg-[#111827] border p-5 flex flex-col justify-between gap-4 ${
+                  isBehind ? 'border-amber-500/30' : 'border-slate-800/90'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
+                          {goal.category}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                            isCompleted
+                              ? 'bg-emerald-500/15 text-emerald-400'
+                              : isBehind
+                              ? 'bg-amber-500/15 text-amber-400'
+                              : 'bg-emerald-500/15 text-emerald-400'
+                          }`}
+                        >
+                          {isBehind ? (
+                            <AlertTriangle className="w-3 h-3" />
+                          ) : (
+                            <CheckCircle2 className="w-3 h-3" />
+                          )}
+                          {isCompleted ? 'Completed' : isBehind ? 'Building' : 'On Track'}
+                        </span>
+                      </div>
+                      <h3 className="text-base font-semibold text-slate-100 mt-2">{goal.title}</h3>
+                      <p className="text-xs text-slate-400 mt-0.5">{goal.instrument}</p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-lg font-bold text-emerald-400">{pct}%</span>
+                      <button
+                        type="button"
+                        disabled={isDeleting}
+                        onClick={() => handleDelete(goal.id)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 transition-colors"
+                        title="Delete goal"
+                      >
+                        {isDeleting ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        isBehind ? 'bg-amber-500' : 'bg-emerald-500'
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-200 font-semibold">
+                      {formatCompactINR(goal.currentAmount)}{' '}
+                      <span className="text-slate-400 font-normal">saved</span>
+                    </span>
+                    <span className="text-slate-300">
+                      Target{' '}
+                      <span className="font-semibold">{formatCompactINR(goal.targetAmount)}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+                  <span className="inline-flex items-center gap-1">
+                    <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+                    {formatINR(goal.monthlyContribution)}/mo
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                    Target: {goal.targetDate}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
