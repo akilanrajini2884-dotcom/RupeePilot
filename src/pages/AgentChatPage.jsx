@@ -9,7 +9,7 @@ import {
   AlertTriangle,
   Cpu,
 } from 'lucide-react';
-import { sendAgentMessage } from '../api/client';
+import { API_BASE_URL, sendAgentMessage } from '../api/client';
 import { formatCompactINR, formatINR } from '../utils/formatINR';
 
 const QUICK_PROMPTS = [
@@ -119,7 +119,7 @@ export default function AgentChatPage({ transactions, goals, budget }) {
           timestamp: new Date().toTimeString().slice(0, 5),
           isError: true,
           text: err?.isOffline
-            ? 'Unable to connect to POST /api/agent/chat on http://localhost:5000. Please start your Express backend server and try again.'
+            ? `Unable to connect to ${API_BASE_URL}/agent/chat. Please ensure the backend server is running and try again.`
             : `Agent error: ${err.message}`,
         },
       ]);

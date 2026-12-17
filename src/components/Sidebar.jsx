@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
+import { API_BASE_URL } from '../api/client';
 
 export const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -129,8 +130,8 @@ export default function Sidebar({
                 {backendOnline ? 'Connected' : 'Offline'}
               </span>
             </div>
-            <p className="text-[11px] text-slate-400">
-              localhost:5000/api
+            <p className="text-[11px] text-slate-400 truncate" title={API_BASE_URL}>
+              {API_BASE_URL.replace(/^https?:\/\//, '')}
             </p>
           </div>
         </div>
