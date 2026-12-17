@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0B0F19" />
+  <rect x="32" y="32" width="448" height="448" rx="92" fill="#111827" stroke="#10B981" stroke-width="14" />
+  <circle cx="256" cy="256" r="144" fill="#10B981" fill-opacity="0.14" stroke="#10B981" stroke-opacity="0.45" stroke-width="6" />
+  <text
+    x="256"
+    y="324"
+    text-anchor="middle"
+    font-family="Inter, Segoe UI, Arial, sans-serif"
+    font-size="220"
+    font-weight="700"
+    fill="#10B981"
+  >₹</text>
+</svg>
