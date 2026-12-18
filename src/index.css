@@ -4,13 +4,8 @@
 
 @layer base {
   body {
-    background:
-      radial-gradient(circle at 12% 10%, #E6F3EA 0%, transparent 45%),
-      radial-gradient(circle at 88% 18%, #EFF8DC 0%, transparent 42%),
-      radial-gradient(circle at 75% 88%, #E6F3EA 0%, transparent 48%),
-      linear-gradient(155deg, #F2F9F1 0%, #FBFDF4 52%, #E6F3EA 100%);
-    background-attachment: fixed;
-    color: #111111;
+    background-color: #F4F7FC;
+    color: #0F172A;
     font-feature-settings: "tnum" on, "lnum" on;
   }
 
@@ -19,17 +14,17 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #F2F9F1;
+    background: #F4F7FC;
   }
   ::-webkit-scrollbar-thumb {
-    background: #D1DDD3;
+    background: #CBD5E1;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #9CA3AF;
+    background: #94A3B8;
   }
 }
 
 input[type='range'] {
-  accent-color: #111111;
+  accent-color: #0A4BFF;
 }

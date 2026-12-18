@@ -22,7 +22,7 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#F2F9F1"
+            stroke="#F4F7FC"
             strokeWidth={strokeWidth}
           />
           {items.map((item, idx) => {
@@ -56,13 +56,13 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
         </svg>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
-          <span className="text-[11px] uppercase tracking-wider text-[#6B7280] truncate max-w-[110px]">
+          <span className="text-[11px] uppercase tracking-wider text-[#64748B] truncate max-w-[110px]">
             {activeItem ? activeItem.name : centerLabel}
           </span>
-          <span className="text-lg font-bold text-[#111111] mt-0.5">
+          <span className="text-lg font-bold text-[#0F172A] mt-0.5">
             {formatCompactINR(activeItem ? activeItem.value : total)}
           </span>
-          <span className="text-[11px] text-[#16A34A] font-semibold">
+          <span className="text-[11px] text-[#0A4BFF] font-semibold">
             {activeItem
               ? `${((activeItem.value / total) * 100).toFixed(1)}%`
               : `${items.length} categories`}
@@ -80,7 +80,7 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
               onMouseEnter={() => setActiveIdx(idx)}
               onMouseLeave={() => setActiveIdx(null)}
               className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-2xl cursor-pointer transition-colors ${
-                isActive ? 'bg-[#F2F9F1]' : 'hover:bg-[#F2F9F1]/70'
+                isActive ? 'bg-[#EFF6FF]' : 'hover:bg-[#F4F7FC]'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -88,11 +88,11 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
                   className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: item.color }}
                 />
-                <p className="text-xs font-medium text-[#111111] truncate">{item.name}</p>
+                <p className="text-xs font-medium text-[#0F172A] truncate">{item.name}</p>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-xs font-bold text-[#111111]">{formatINR(item.value)}</p>
-                <p className="text-[10px] text-[#6B7280]">{pct}%</p>
+                <p className="text-xs font-bold text-[#0F172A]">{formatINR(item.value)}</p>
+                <p className="text-[10px] text-[#64748B]">{pct}%</p>
               </div>
             </div>
           );

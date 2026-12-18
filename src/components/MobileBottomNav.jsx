@@ -3,11 +3,11 @@ import { NAV_ITEMS } from './Sidebar';
 
 export default function MobileBottomNav({ activePage, onSelectPage }) {
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 lg:hidden">
-      <nav
-        aria-label="Mobile navigation"
-        className="flex items-center gap-1.5 px-2.5 py-2 rounded-full bg-white/95 backdrop-blur-md border border-[#E8EFE8] shadow-pill"
-      >
+    <nav
+      aria-label="Mobile navigation"
+      className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 backdrop-blur-md border-t border-[#E5EBF5] px-2 py-1.5 shadow-[0_-6px_20px_-8px_rgba(15,23,42,0.08)]"
+    >
+      <div className="max-w-lg mx-auto grid grid-cols-5 gap-1">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activePage === item.id;
@@ -17,19 +17,25 @@ export default function MobileBottomNav({ activePage, onSelectPage }) {
               key={item.id}
               type="button"
               onClick={() => onSelectPage(item.id)}
-              title={item.label}
               aria-label={item.label}
-              className={`w-11 h-11 rounded-full flex items-center justify-center transition-all ${
-                isActive
-                  ? 'bg-[#111111] text-white shadow-sm scale-105'
-                  : 'text-[#6B7280] hover:text-[#111111] hover:bg-[#F2F9F1]'
+              className={`flex flex-col items-center justify-center py-1.5 rounded-2xl transition-colors ${
+                isActive ? 'text-[#0A4BFF]' : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
-              <Icon className="w-5 h-5" />
+              <span
+                className={`p-1.5 rounded-xl transition-colors ${
+                  isActive ? 'bg-[#EFF6FF]' : 'bg-transparent'
+                }`}
+              >
+                <Icon className="w-5 h-5 stroke-[1.9]" />
+              </span>
+              <span className={`text-[10px] mt-0.5 ${isActive ? 'font-bold' : 'font-medium'}`}>
+                {item.shortLabel || item.label}
+              </span>
             </button>
           );
         })}
-      </nav>
-    </div>
+      </div>
+    </nav>
   );
 }

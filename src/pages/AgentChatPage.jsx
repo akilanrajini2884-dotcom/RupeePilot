@@ -28,7 +28,7 @@ function EngineBadge({ engine, model }) {
       className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
         isGemini
           ? 'bg-[#ECFDF3] text-[#16A34A] border-[#D1FADF]'
-          : 'bg-[#FEF9C3] text-[#B45309] border-[#FDE047]'
+          : 'bg-[#EFF6FF] text-[#0A4BFF] border-[#DBEAFE]'
       }`}
     >
       {isGemini ? (
@@ -142,22 +142,22 @@ export default function AgentChatPage({ transactions, goals, budget }) {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 h-[calc(100vh-165px)] min-h-[540px]">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 h-[calc(100vh-205px)] min-h-[540px]">
       {/* Chat Panel */}
-      <div className="lg:col-span-8 flex flex-col rounded-3xl bg-white border border-[#E8EFE8] shadow-soft overflow-hidden">
+      <div className="lg:col-span-8 flex flex-col rounded-3xl bg-white border border-[#E5EBF5] shadow-soft overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-[#E8EFE8] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-6 py-4 border-b border-[#E5EBF5] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#FFF475] border border-[#F3E24E] flex items-center justify-center text-[#111111]">
+            <div className="w-10 h-10 rounded-2xl bg-[#0A4BFF] flex items-center justify-center text-white">
               <Bot className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm font-extrabold text-[#111111]">
-                RupeePilot AI Planning Agent
+              <h2 className="text-sm font-extrabold text-[#0F172A]">
+                Buddy — RupeePilot AI Agent
               </h2>
               <p className="text-[11px] text-[#16A34A] font-semibold flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] animate-pulse" />
-                Live DB Analysis · POST /api/agent/chat
+                Multi-turn Live DB Analysis
               </p>
             </div>
           </div>
@@ -166,8 +166,8 @@ export default function AgentChatPage({ transactions, goals, budget }) {
             {lastEngine ? (
               <EngineBadge engine={lastEngine.engine} model={lastEngine.model} />
             ) : (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-3 py-1 rounded-full bg-[#F2F9F1] border border-[#E8EFE8] text-[#111111]">
-                <Sparkles className="w-3 h-3 text-[#16A34A]" />
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#DBEAFE] text-[#0A4BFF]">
+                <Sparkles className="w-3 h-3" />
                 {transactions.length} Txns · {goals.length} Goals
               </span>
             )}
@@ -175,14 +175,14 @@ export default function AgentChatPage({ transactions, goals, budget }) {
         </div>
 
         {chatError && (
-          <div className="mx-5 mt-3 rounded-2xl bg-[#FEF9C3] border border-[#FDE047] px-3.5 py-2 text-xs text-[#111111] flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-[#B45309] shrink-0" />
+          <div className="mx-5 mt-3 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2 text-xs text-[#DC2626] flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{chatError}</span>
           </div>
         )}
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#FBFDF4]/60">
+        <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#F8FAFC]">
           {messages.map((msg) => {
             const isAgent = msg.sender === 'agent';
             return (
@@ -195,7 +195,7 @@ export default function AgentChatPage({ transactions, goals, budget }) {
                     className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${
                       msg.isError
                         ? 'bg-[#FEF2F2] border-[#FECACA] text-[#DC2626]'
-                        : 'bg-[#FFF475] border-[#F3E24E] text-[#111111]'
+                        : 'bg-[#EFF6FF] border-[#DBEAFE] text-[#0A4BFF]'
                     }`}
                   >
                     <Bot className="w-4 h-4" />
@@ -207,12 +207,12 @@ export default function AgentChatPage({ transactions, goals, budget }) {
                     isAgent
                       ? msg.isError
                         ? 'bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B]'
-                        : 'bg-white border border-[#E8EFE8] text-[#111111] whitespace-pre-wrap'
-                      : 'bg-[#111111] text-white font-medium'
+                        : 'bg-white border border-[#E5EBF5] text-[#0F172A] whitespace-pre-wrap'
+                      : 'bg-[#0A4BFF] text-white font-medium'
                   }`}
                 >
                   {isAgent && msg.engine && (
-                    <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#F2F9F1]">
+                    <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#F4F7FC]">
                       <EngineBadge engine={msg.engine} model={msg.model} />
                     </div>
                   )}
@@ -221,7 +221,7 @@ export default function AgentChatPage({ transactions, goals, budget }) {
 
                   <p
                     className={`text-[10px] ${
-                      isAgent ? 'text-[#6B7280]' : 'text-neutral-400 text-right'
+                      isAgent ? 'text-[#64748B]' : 'text-white/75 text-right'
                     }`}
                   >
                     {msg.timestamp}
@@ -229,7 +229,7 @@ export default function AgentChatPage({ transactions, goals, budget }) {
                 </div>
 
                 {!isAgent && (
-                  <div className="w-8 h-8 rounded-full bg-[#111111] flex items-center justify-center text-white shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-full bg-[#0F172A] flex items-center justify-center text-white shrink-0 mt-0.5">
                     <User className="w-4 h-4" />
                   </div>
                 )}
@@ -239,11 +239,11 @@ export default function AgentChatPage({ transactions, goals, budget }) {
 
           {sending && (
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#FFF475] border border-[#F3E24E] flex items-center justify-center text-[#111111]">
+              <div className="w-8 h-8 rounded-full bg-[#EFF6FF] border border-[#DBEAFE] flex items-center justify-center text-[#0A4BFF]">
                 <Loader2 className="w-4 h-4 animate-spin" />
               </div>
-              <div className="px-4 py-2.5 rounded-3xl bg-white border border-[#E8EFE8] text-xs text-[#6B7280]">
-                Analyzing your database transactions &amp; goals...
+              <div className="px-4 py-2.5 rounded-3xl bg-white border border-[#E5EBF5] text-xs text-[#64748B]">
+                Buddy is analyzing your database transactions &amp; goals...
               </div>
             </div>
           )}
@@ -251,7 +251,7 @@ export default function AgentChatPage({ transactions, goals, budget }) {
         </div>
 
         {/* Quick-Action Prompt Chips + Input Form */}
-        <div className="border-t border-[#E8EFE8] bg-white p-4 space-y-3">
+        <div className="border-t border-[#E5EBF5] bg-white p-4 space-y-3">
           <div className="flex flex-wrap gap-2">
             {QUICK_PROMPTS.map((prompt) => (
               <button
@@ -259,7 +259,7 @@ export default function AgentChatPage({ transactions, goals, budget }) {
                 type="button"
                 disabled={sending}
                 onClick={() => handleSend(prompt)}
-                className="px-3.5 py-1.5 rounded-full bg-[#F2F9F1] hover:bg-[#FFF475] border border-[#E8EFE8] text-[11px] font-semibold text-[#111111] disabled:opacity-50 transition-colors"
+                className="px-3.5 py-1.5 rounded-full bg-[#F4F7FC] hover:bg-[#EFF6FF] border border-[#E5EBF5] hover:border-[#BFDBFE] text-[11px] font-semibold text-[#0F172A] hover:text-[#0A4BFF] disabled:opacity-50 transition-colors"
               >
                 {prompt}
               </button>
@@ -271,13 +271,13 @@ export default function AgentChatPage({ transactions, goals, budget }) {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask RupeePilot about spending leaks, ₹5,000 savings, tax regime, or SIPs..."
-              className="flex-1 rounded-full bg-[#F2F9F1] border border-[#E8EFE8] px-4 py-2.5 text-xs text-[#111111] placeholder:text-[#6B7280] focus:outline-none focus:border-[#111111]"
+              placeholder="Ask Buddy about spending leaks, ₹5,000 savings, tax regime, or SIPs..."
+              className="flex-1 rounded-full bg-[#F4F7FC] border border-[#E5EBF5] px-4 py-2.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:border-[#0A4BFF]"
             />
             <button
               type="submit"
               disabled={!input.trim() || sending}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#111111] hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#0A4BFF] hover:bg-[#003BE0] disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-xs transition-colors"
             >
               {sending ? 'Thinking...' : 'Send'}
               <SendHorizontal className="w-4 h-4" />
@@ -288,9 +288,9 @@ export default function AgentChatPage({ transactions, goals, budget }) {
 
       {/* Right Context Panel */}
       <div className="lg:col-span-4 space-y-4">
-        <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-5 space-y-3">
-          <h3 className="text-sm font-bold text-[#111111]">Quick Financial Checks</h3>
-          <p className="text-xs text-[#6B7280]">
+        <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-5 space-y-3">
+          <h3 className="text-sm font-bold text-[#0F172A]">Quick Financial Checks</h3>
+          <p className="text-xs text-[#64748B]">
             Click any prompt to query your live backend ledger:
           </p>
           <div className="space-y-2">
@@ -300,7 +300,7 @@ export default function AgentChatPage({ transactions, goals, budget }) {
                 type="button"
                 disabled={sending}
                 onClick={() => handleSend(q)}
-                className="w-full text-left px-4 py-2.5 rounded-2xl bg-[#F2F9F1] hover:bg-[#FFF475] border border-[#E8EFE8] text-xs font-semibold text-[#111111] flex items-center justify-between gap-2 disabled:opacity-50 transition-colors"
+                className="w-full text-left px-4 py-2.5 rounded-2xl bg-[#F4F7FC] hover:bg-[#EFF6FF] border border-[#E5EBF5] hover:border-[#BFDBFE] text-xs font-semibold text-[#0F172A] hover:text-[#0A4BFF] flex items-center justify-between gap-2 disabled:opacity-50 transition-colors"
               >
                 <span>{q}</span>
                 <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -309,32 +309,32 @@ export default function AgentChatPage({ transactions, goals, budget }) {
           </div>
         </div>
 
-        <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-5 space-y-3">
-          <h3 className="text-sm font-bold text-[#111111]">Synced Database Snapshot</h3>
+        <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-5 space-y-3">
+          <h3 className="text-sm font-bold text-[#0F172A]">Synced Database Snapshot</h3>
           <div className="space-y-2 text-xs">
-            <div className="flex justify-between py-1.5 border-b border-[#F2F9F1]">
-              <span className="text-[#6B7280]">Net Balance</span>
+            <div className="flex justify-between py-1.5 border-b border-[#F4F7FC]">
+              <span className="text-[#64748B]">Net Balance</span>
               <span className="font-extrabold text-[#16A34A]">
                 {formatCompactINR(liveStats.balance)}
               </span>
             </div>
-            <div className="flex justify-between py-1.5 border-b border-[#F2F9F1]">
-              <span className="text-[#6B7280]">Total Inflow</span>
-              <span className="font-bold text-[#111111]">{formatINR(liveStats.income)}</span>
+            <div className="flex justify-between py-1.5 border-b border-[#F4F7FC]">
+              <span className="text-[#64748B]">Total Inflow</span>
+              <span className="font-bold text-[#0F172A]">{formatINR(liveStats.income)}</span>
             </div>
-            <div className="flex justify-between py-1.5 border-b border-[#F2F9F1]">
-              <span className="text-[#6B7280]">Total Outflow</span>
+            <div className="flex justify-between py-1.5 border-b border-[#F4F7FC]">
+              <span className="text-[#64748B]">Total Outflow</span>
               <span className="font-bold text-[#DC2626]">{formatINR(liveStats.expense)}</span>
             </div>
-            <div className="flex justify-between py-1.5 border-b border-[#F2F9F1]">
-              <span className="text-[#6B7280]">Monthly Budget</span>
-              <span className="font-bold text-[#111111]">
+            <div className="flex justify-between py-1.5 border-b border-[#F4F7FC]">
+              <span className="text-[#64748B]">Monthly Budget</span>
+              <span className="font-bold text-[#0A4BFF]">
                 {formatINR(liveStats.budgetLimit)}
               </span>
             </div>
             <div className="flex justify-between py-1.5">
-              <span className="text-[#6B7280]">Active Goals</span>
-              <span className="font-bold text-[#111111]">{goals.length}</span>
+              <span className="text-[#64748B]">Active Goals</span>
+              <span className="font-bold text-[#0F172A]">{goals.length}</span>
             </div>
           </div>
         </div>

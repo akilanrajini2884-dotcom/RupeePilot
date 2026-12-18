@@ -26,14 +26,14 @@ import { ErrorBanner, LoadingState } from '../components/BackendStatusBanner';
 import { formatCompactINR, formatINR } from '../utils/formatINR';
 
 const CATEGORY_COLORS = [
-  '#111111',
+  '#0A4BFF',
   '#16A34A',
-  '#FACC15',
-  '#6B7280',
-  '#0EA5E9',
+  '#60A5FA',
+  '#0F172A',
+  '#38BDF8',
   '#DC2626',
-  '#8B5CF6',
-  '#14B8A6',
+  '#64748B',
+  '#2563EB',
 ];
 
 function formatMonthLabel(ym) {
@@ -87,7 +87,7 @@ export default function DashboardPage({
 }) {
   const [budgetModalOpen, setBudgetModalOpen] = useState(false);
   const [hideBalance, setHideBalance] = useState(false);
-  const [chartView, setChartView] = useState('dots'); // 'dots' | 'cashflow'
+  const [chartView, setChartView] = useState('dots');
 
   const metrics = useMemo(() => {
     const totalBalance = transactions.reduce((sum, t) => sum + t.amount, 0);
@@ -117,7 +117,6 @@ export default function DashboardPage({
         ? Number((((monthlyIncome - monthlySpend) / monthlyIncome) * 100).toFixed(1))
         : 0;
 
-    // Category-wise spending for active month
     const catTotals = {};
     transactions
       .filter((t) => t.amount < 0 && (t.date || '').startsWith(activeMonth.ym))
@@ -135,7 +134,6 @@ export default function DashboardPage({
         color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length],
       }));
 
-    // Daily spending points for DotMatrixChart (up to 16 recent dates)
     const dayTotals = {};
     transactions
       .filter((t) => t.amount < 0)
@@ -191,7 +189,6 @@ export default function DashboardPage({
     };
   }, [transactions, goals, budget]);
 
-  // Group latest 6 transactions by date ("Today", "Yesterday", etc.)
   const groupedRecent = useMemo(() => {
     const groups = [];
     const map = {};
@@ -229,7 +226,7 @@ export default function DashboardPage({
       } else {
         list.push({
           id: 'top-share',
-          severity: share >= 35 ? 'amber' : 'emerald',
+          severity: share >= 35 ? 'blue' : 'emerald',
           title: `Top Spend: ${topCat.name} (${share}% share)`,
           detail: `Spent ${formatINR(topCat.value)} in ${metrics.activeMonthLabel}. Review details in Expenses & UPI.`,
         });
@@ -242,7 +239,7 @@ export default function DashboardPage({
         metrics.savingsRatePct >= 30
           ? 'emerald'
           : metrics.savingsRatePct >= 15
-          ? 'amber'
+          ? 'blue'
           : 'rose',
       title: `Savings Rate: ${metrics.savingsRatePct}%`,
       detail:
@@ -253,7 +250,7 @@ export default function DashboardPage({
 
     list.push({
       id: 'ef-check',
-      severity: metrics.efPct >= 80 ? 'emerald' : 'amber',
+      severity: metrics.efPct >= 80 ? 'emerald' : 'blue',
       title: `Emergency Fund ${metrics.efPct}% ready`,
       detail: `${formatCompactINR(metrics.efCurrent)} saved of ${formatCompactINR(metrics.efTarget)} goal.`,
     });
@@ -265,7 +262,7 @@ export default function DashboardPage({
     return (
       <div className="space-y-4">
         <ErrorBanner error={error} onRetry={onRetry} />
-        <LoadingState label="Fetching transactions, goals, and budget from RupeePilot backend..." />
+        <LoadingState label="Fetching transactions, goals, and budget..." />
       </div>
     );
   }
@@ -274,19 +271,19 @@ export default function DashboardPage({
     <div className="space-y-6">
       <ErrorBanner error={error} onRetry={onRetry} />
 
-      {/* Top Row: Hero Yellow Balance Card + Quick Actions + Summary Cards */}
+      {/* Top Row: Royal-Blue Hero Balance Card + Quick Actions + Dot Matrix Trend */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-        {/* Left Column: Hero Butter-Yellow Card + Quick Action Row */}
         <div className="xl:col-span-5 flex flex-col gap-4">
-          <div className="rounded-3xl bg-gradient-to-br from-[#FFF475] to-[#FFEF63] border border-[#F3E24E] shadow-soft p-6 relative overflow-hidden">
+          {/* Hero Royal-Blue Balance Card */}
+          <div className="rounded-3xl bg-gradient-to-br from-[#0A4BFF] to-[#1E60FF] shadow-pill p-6 text-white relative overflow-hidden">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111111]/10 text-[11px] font-bold text-[#111111]">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold text-white border border-white/20">
                 INR (₹) · {metrics.activeMonthLabel}
               </span>
               <button
                 type="button"
                 onClick={() => setHideBalance((prev) => !prev)}
-                className="p-2 rounded-full bg-[#111111]/10 hover:bg-[#111111]/15 text-[#111111] transition-colors"
+                className="p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
                 aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
               >
                 {hideBalance ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -294,81 +291,81 @@ export default function DashboardPage({
             </div>
 
             <div className="my-5 text-center">
-              <p className="text-xs font-semibold text-[#111111]/70">Total Balance</p>
-              <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111111] mt-1">
+              <p className="text-xs font-semibold text-white/80">Total Balance</p>
+              <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">
                 {hideBalance ? '₹ •••••••' : formatINR(metrics.totalBalance)}
               </p>
-              <p className="text-xs font-bold text-[#111111] mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/55">
+              <p className="text-xs font-bold text-white mt-2.5 inline-flex items-center gap-1 px-3.5 py-1 rounded-full bg-white/20 border border-white/20">
                 {hideBalance
                   ? 'Balance hidden'
                   : `${formatINR(metrics.monthlyNet, { showSign: true })} this month`}
               </p>
             </div>
 
-            <p className="text-[11px] text-center text-[#111111]/70 font-medium">
+            <p className="text-[11px] text-center text-white/75 font-medium">
               Savings Rate {metrics.savingsRatePct}% · {transactions.length} synced entries
             </p>
           </div>
 
-          {/* Three Minimalist Quick Action Buttons */}
+          {/* Quick Actions: Solid Royal-Blue Pill Buttons + Clean Outlined Button */}
           <div className="grid grid-cols-3 gap-3">
             <button
               type="button"
               onClick={() => onQuickAddTransaction('income')}
-              className="rounded-3xl bg-white hover:bg-[#FBFDF4] border border-[#E8EFE8] shadow-soft py-3.5 px-2 flex flex-col items-center justify-center gap-1.5 transition-all hover:-translate-y-0.5"
+              className="rounded-2xl bg-[#0A4BFF] hover:bg-[#003BE0] text-white shadow-soft py-3 px-2 flex flex-col items-center justify-center gap-1.5 transition-all hover:-translate-y-0.5"
             >
-              <div className="w-9 h-9 rounded-full bg-[#ECFDF3] text-[#16A34A] flex items-center justify-center">
-                <ArrowDownLeft className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                <ArrowDownLeft className="w-4 h-4 text-white" />
               </div>
-              <span className="text-xs font-semibold text-[#111111]">Add Income</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('chat')}
-              className="rounded-3xl bg-white hover:bg-[#FBFDF4] border border-[#E8EFE8] shadow-soft py-3.5 px-2 flex flex-col items-center justify-center gap-1.5 transition-all hover:-translate-y-0.5"
-            >
-              <div className="w-9 h-9 rounded-full bg-[#FFF475] text-[#111111] flex items-center justify-center">
-                <BotMessageSquare className="w-4 h-4" />
-              </div>
-              <span className="text-xs font-semibold text-[#111111]">AI Chat</span>
+              <span className="text-xs font-bold">Add Income</span>
             </button>
 
             <button
               type="button"
               onClick={() => onQuickAddTransaction('expense')}
-              className="rounded-3xl bg-white hover:bg-[#FBFDF4] border border-[#E8EFE8] shadow-soft py-3.5 px-2 flex flex-col items-center justify-center gap-1.5 transition-all hover:-translate-y-0.5"
+              className="rounded-2xl bg-[#0A4BFF] hover:bg-[#003BE0] text-white shadow-soft py-3 px-2 flex flex-col items-center justify-center gap-1.5 transition-all hover:-translate-y-0.5"
             >
-              <div className="w-9 h-9 rounded-full bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center">
-                <ArrowUpRight className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                <ArrowUpRight className="w-4 h-4 text-white" />
               </div>
-              <span className="text-xs font-semibold text-[#111111]">Add Expense</span>
+              <span className="text-xs font-bold">Add Expense</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('chat')}
+              className="rounded-2xl bg-white hover:bg-[#EFF6FF] border border-[#E5EBF5] text-[#0F172A] shadow-soft py-3 px-2 flex flex-col items-center justify-center gap-1.5 transition-all hover:-translate-y-0.5"
+            >
+              <div className="w-8 h-8 rounded-full bg-[#EFF6FF] text-[#0A4BFF] flex items-center justify-center">
+                <BotMessageSquare className="w-4 h-4" />
+              </div>
+              <span className="text-xs font-bold">Ask Buddy</span>
             </button>
           </div>
         </div>
 
-        {/* Right Column: Dot Matrix Spending Trend / Cashflow Card */}
-        <div className="xl:col-span-7 rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-6 flex flex-col justify-between">
+        {/* Right Column: Royal-Blue Dot Matrix Spending Trend / Cashflow Card */}
+        <div className="xl:col-span-7 rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-6 flex flex-col justify-between">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div>
-              <h2 className="text-base font-bold text-[#111111]">
+              <h2 className="text-base font-bold text-[#0F172A]">
                 {chartView === 'dots' ? 'Spending Trend' : 'Income vs Expense'}
               </h2>
-              <p className="text-xs text-[#6B7280] mt-0.5">
+              <p className="text-xs text-[#64748B] mt-0.5">
                 {chartView === 'dots'
                   ? 'Tap or hover any dot column to inspect daily ₹ spend'
                   : 'Monthly inflow vs outflow across synced database records'}
               </p>
             </div>
 
-            <div className="inline-flex items-center p-1 rounded-full bg-[#F2F9F1] border border-[#E8EFE8]">
+            <div className="inline-flex items-center p-1 rounded-full bg-[#F4F7FC] border border-[#E5EBF5]">
               <button
                 type="button"
                 onClick={() => setChartView('dots')}
-                className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-colors ${
                   chartView === 'dots'
-                    ? 'bg-[#111111] text-white'
-                    : 'text-[#6B7280] hover:text-[#111111]'
+                    ? 'bg-[#0A4BFF] text-white'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
                 Dot Matrix
@@ -376,10 +373,10 @@ export default function DashboardPage({
               <button
                 type="button"
                 onClick={() => setChartView('cashflow')}
-                className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-colors ${
                   chartView === 'cashflow'
-                    ? 'bg-[#111111] text-white'
-                    : 'text-[#6B7280] hover:text-[#111111]'
+                    ? 'bg-[#0A4BFF] text-white'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
                 Monthly
@@ -395,11 +392,11 @@ export default function DashboardPage({
         </div>
       </div>
 
-      {/* Summary / Budget Bento Row (Monthly Income, Budget Limit, Jet-Black + Add Card) */}
+      {/* Summary / Budget Bento Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-5 flex flex-col justify-between gap-3">
+        <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-5 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
-            <div className="w-10 h-10 rounded-full bg-[#ECFDF3] text-[#16A34A] flex items-center justify-center font-bold text-sm">
+            <div className="w-10 h-10 rounded-2xl bg-[#ECFDF3] text-[#16A34A] flex items-center justify-center font-bold text-sm">
               ₹
             </div>
             <span className="text-[11px] font-semibold text-[#16A34A] bg-[#ECFDF3] px-2.5 py-0.5 rounded-full">
@@ -407,94 +404,92 @@ export default function DashboardPage({
             </span>
           </div>
           <div>
-            <p className="text-xs text-[#6B7280] font-medium">Monthly Income</p>
-            <p className="text-xl font-extrabold text-[#111111] mt-0.5">
+            <p className="text-xs text-[#64748B] font-medium">Monthly Income</p>
+            <p className="text-xl font-extrabold text-[#0F172A] mt-0.5">
               {formatINR(metrics.monthlyIncome)}
             </p>
           </div>
         </div>
 
-        <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-5 flex flex-col justify-between gap-3">
+        <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-5 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
-            <div className="w-10 h-10 rounded-full bg-[#FEF9C3] text-[#111111] flex items-center justify-center font-bold text-sm">
+            <div className="w-10 h-10 rounded-2xl bg-[#EFF6FF] text-[#0A4BFF] flex items-center justify-center font-bold text-sm">
               ₹
             </div>
             <span
               className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                 metrics.monthlySpend > monthlyBudgetLimit
                   ? 'bg-[#FEF2F2] text-[#DC2626]'
-                  : 'bg-[#F2F9F1] text-[#111111]'
+                  : 'bg-[#EFF6FF] text-[#0A4BFF]'
               }`}
             >
               {metrics.monthlySpend > monthlyBudgetLimit ? 'Over Limit' : 'On Budget'}
             </span>
           </div>
           <div>
-            <p className="text-xs text-[#6B7280] font-medium">
-              Monthly Spend / Limit
-            </p>
-            <p className="text-xl font-extrabold text-[#111111] mt-0.5">
+            <p className="text-xs text-[#64748B] font-medium">Monthly Spend / Limit</p>
+            <p className="text-xl font-extrabold text-[#0F172A] mt-0.5">
               {formatCompactINR(metrics.monthlySpend)}{' '}
-              <span className="text-xs font-semibold text-[#6B7280]">
+              <span className="text-xs font-semibold text-[#64748B]">
                 / {formatCompactINR(monthlyBudgetLimit)}
               </span>
             </p>
           </div>
         </div>
 
-        <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-5 flex flex-col justify-between gap-3">
+        <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-5 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
-            <div className="w-10 h-10 rounded-full bg-[#F2F9F1] text-[#111111] flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5 text-[#16A34A]" />
+            <div className="w-10 h-10 rounded-2xl bg-[#EFF6FF] text-[#0A4BFF] flex items-center justify-center">
+              <ShieldCheck className="w-5 h-5" />
             </div>
-            <span className="text-xs font-extrabold text-[#16A34A]">{metrics.efPct}%</span>
+            <span className="text-xs font-extrabold text-[#0A4BFF]">{metrics.efPct}%</span>
           </div>
           <div className="space-y-1.5">
-            <p className="text-xs text-[#6B7280] font-medium">Emergency Fund</p>
-            <div className="w-full h-2 rounded-full bg-[#F2F9F1] overflow-hidden">
+            <p className="text-xs text-[#64748B] font-medium">Emergency Fund</p>
+            <div className="w-full h-2 rounded-full bg-[#DBEAFE] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#16A34A] transition-all duration-300"
+                className="h-full rounded-full bg-[#0A4BFF] transition-all duration-300"
                 style={{ width: `${metrics.efPct}%` }}
               />
             </div>
-            <p className="text-[11px] font-semibold text-[#111111]">
+            <p className="text-[11px] font-semibold text-[#0F172A]">
               {formatCompactINR(metrics.efCurrent)} of {formatCompactINR(metrics.efTarget)}
             </p>
           </div>
         </div>
 
-        {/* Solid Jet Black + Add / Edit Budget Card */}
+        {/* Royal-Blue Edit Budget Action Card */}
         <button
           type="button"
           onClick={() => setBudgetModalOpen(true)}
-          className="rounded-3xl bg-[#111111] hover:bg-neutral-800 text-white shadow-soft p-5 flex flex-col items-center justify-center gap-2 transition-all hover:-translate-y-0.5"
+          className="rounded-3xl bg-[#0A4BFF] hover:bg-[#003BE0] text-white shadow-pill p-5 flex flex-col items-center justify-center gap-2 transition-all hover:-translate-y-0.5"
         >
-          <div className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center">
             <Plus className="w-5 h-5 text-white" />
           </div>
           <span className="text-sm font-bold">Edit Budget</span>
-          <span className="text-[11px] text-neutral-400 inline-flex items-center gap-1">
+          <span className="text-[11px] text-white/80 inline-flex items-center gap-1">
             <Sliders className="w-3 h-3" /> Update limits &amp; target
           </span>
         </button>
       </div>
 
-      {/* Latest Transactions Grouped by Date + Category Spending Donut */}
+      {/* Latest Transactions Grouped by Date + Category Spending & Smart Insights */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <div className="xl:col-span-6 space-y-3">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-base font-bold text-[#111111]">Latest Transactions</h2>
+            <h2 className="text-base font-bold text-[#0F172A]">Latest Transactions</h2>
             <button
               type="button"
               onClick={() => onNavigate('expenses')}
-              className="text-xs font-semibold text-[#6B7280] hover:text-[#111111]"
+              className="px-3.5 py-1 rounded-full bg-white border border-[#E5EBF5] text-xs font-semibold text-[#0A4BFF] hover:bg-[#EFF6FF] transition-colors"
             >
               See All
             </button>
           </div>
 
           {groupedRecent.length === 0 ? (
-            <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-8 text-center text-xs text-[#6B7280]">
+            <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-8 text-center text-xs text-[#64748B]">
               No transactions found yet. Tap <strong>Add Income</strong> or{' '}
               <strong>Add Expense</strong> above to get started.
             </div>
@@ -502,7 +497,7 @@ export default function DashboardPage({
             <div className="space-y-4">
               {groupedRecent.map((group) => (
                 <div key={group.label} className="space-y-2">
-                  <p className="text-xs font-semibold text-[#6B7280] px-1">{group.label}</p>
+                  <p className="text-xs font-semibold text-[#64748B] px-1">{group.label}</p>
                   <div className="space-y-2">
                     {group.items.map((txn) => {
                       const isCredit = txn.amount >= 0;
@@ -510,23 +505,23 @@ export default function DashboardPage({
                       return (
                         <div
                           key={txn.id}
-                          className="rounded-2xl bg-white border border-[#E8EFE8] shadow-soft px-4 py-3 flex items-center justify-between gap-3 hover:border-[#D5E3D6] transition-colors"
+                          className="rounded-2xl bg-white border border-[#E5EBF5] shadow-soft px-4 py-3 flex items-center justify-between gap-3 hover:border-[#BFDBFE] transition-colors"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div
-                              className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
+                              className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
                                 isCredit
                                   ? 'bg-[#ECFDF3] text-[#16A34A]'
-                                  : 'bg-[#F2F9F1] text-[#111111]'
+                                  : 'bg-[#EFF6FF] text-[#0A4BFF]'
                               }`}
                             >
                               <Icon className="w-4 h-4" />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-bold text-[#111111] truncate">
+                              <p className="text-sm font-bold text-[#0F172A] truncate">
                                 {txn.description}
                               </p>
-                              <p className="text-[11px] text-[#6B7280] truncate">
+                              <p className="text-[11px] text-[#64748B] truncate">
                                 {isCredit ? 'Received' : 'Paid'} · {txn.category}
                               </p>
                             </div>
@@ -551,20 +546,20 @@ export default function DashboardPage({
 
         <div className="xl:col-span-6 space-y-5">
           {/* Category Breakdown */}
-          <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-6">
+          <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-6">
             <div className="flex items-start justify-between gap-2 mb-4">
               <div>
-                <h2 className="text-base font-bold text-[#111111]">
+                <h2 className="text-base font-bold text-[#0F172A]">
                   Category Breakdown ({metrics.activeMonthLabel})
                 </h2>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+                <p className="text-xs text-[#64748B] mt-0.5">
                   Where your rupees went this month
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setBudgetModalOpen(true)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F2F9F1] hover:bg-[#E6F3EA] text-[11px] font-semibold text-[#111111]"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-[#EFF6FF] border border-[#E5EBF5] text-[11px] font-semibold text-[#0A4BFF]"
               >
                 <Sliders className="w-3 h-3" /> Edit Budget
               </button>
@@ -576,27 +571,27 @@ export default function DashboardPage({
                 centerLabel={metrics.activeMonthLabel}
               />
             ) : (
-              <div className="h-[180px] flex items-center justify-center rounded-2xl bg-[#F2F9F1] text-xs text-[#6B7280]">
+              <div className="h-[180px] flex items-center justify-center rounded-2xl bg-[#F4F7FC] text-xs text-[#64748B]">
                 No expense entries in {metrics.activeMonthLabel} yet.
               </div>
             )}
           </div>
 
           {/* Smart Insights */}
-          <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-6 space-y-3">
+          <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-6 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-[#FFF475] text-[#111111]">
+                <div className="p-2 rounded-xl bg-[#EFF6FF] text-[#0A4BFF]">
                   <Sparkles className="w-4 h-4" />
                 </div>
-                <h2 className="text-base font-bold text-[#111111]">Smart Insights</h2>
+                <h2 className="text-base font-bold text-[#0F172A]">Smart Insights</h2>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('chat')}
-                className="text-xs font-semibold text-[#111111] underline underline-offset-2"
+                className="px-3.5 py-1 rounded-full bg-[#0A4BFF] hover:bg-[#003BE0] text-xs font-semibold text-white transition-colors"
               >
-                Ask AI Agent
+                Ask Buddy
               </button>
             </div>
 
@@ -605,14 +600,14 @@ export default function DashboardPage({
                 const style =
                   item.severity === 'rose'
                     ? 'bg-[#FEF2F2] border-[#FECACA]'
-                    : item.severity === 'amber'
-                    ? 'bg-[#FEF9C3] border-[#FDE047]'
+                    : item.severity === 'blue'
+                    ? 'bg-[#EFF6FF] border-[#DBEAFE]'
                     : 'bg-[#ECFDF3] border-[#D1FADF]';
                 const iconTone =
                   item.severity === 'rose'
                     ? 'text-[#DC2626]'
-                    : item.severity === 'amber'
-                    ? 'text-[#B45309]'
+                    : item.severity === 'blue'
+                    ? 'text-[#0A4BFF]'
                     : 'text-[#16A34A]';
 
                 return (
@@ -622,8 +617,8 @@ export default function DashboardPage({
                   >
                     <AlertTriangle className={`w-4 h-4 shrink-0 mt-0.5 ${iconTone}`} />
                     <div>
-                      <p className="text-xs font-bold text-[#111111]">{item.title}</p>
-                      <p className="text-[11px] text-[#374151] mt-0.5">{item.detail}</p>
+                      <p className="text-xs font-bold text-[#0F172A]">{item.title}</p>
+                      <p className="text-[11px] text-[#475569] mt-0.5">{item.detail}</p>
                     </div>
                   </div>
                 );

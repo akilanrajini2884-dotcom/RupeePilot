@@ -2,9 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { formatCompactINR, formatINR } from '../../utils/formatINR';
 
 /**
- * Dotted vertical bar-dot matrix chart inspired by modern fintech UI.
- * Displays columns as stacks of circles, highlighting the selected or peak bar
- * in bright butter-yellow (#FACC15 / #FFF475) with a floating yellow tooltip card.
+ * Dotted vertical bar-dot matrix chart in the royal-blue palette.
+ * Regular columns use cool slate dots (#94A3B8), while the active/peak column
+ * glows in royal blue (#0A4BFF) with a soft #DBEAFE ring and floating tooltip card.
  */
 export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
   const peakIndex = useMemo(() => {
@@ -22,8 +22,8 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
 
   if (!items || items.length === 0) {
     return (
-      <div className="h-[220px] flex items-center justify-center rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] text-xs text-[#6B7280]">
-        Add expenses to view your dotted spending trend.
+      <div className="h-[220px] flex items-center justify-center rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] text-xs text-[#64748B]">
+        Add expenses to view your spending trend.
       </div>
     );
   }
@@ -34,7 +34,7 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
 
   const width = 620;
   const height = 225;
-  const pad = { top: 48, right: 18, bottom: 28, left: 18 };
+  const pad = { top: 52, right: 18, bottom: 28, left: 18 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
@@ -51,14 +51,13 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
   );
   const activeTopY = pad.top + plotH - activeDotsCount * stepY;
 
-  // Position floating yellow tooltip box near the highlighted peak dot
-  const tooltipW = 148;
+  const tooltipW = 154;
   const tooltipH = 44;
   let tooltipX = activeX + 14;
   if (tooltipX + tooltipW > width - 8) {
     tooltipX = Math.max(8, activeX - tooltipW - 14);
   }
-  const tooltipY = Math.max(6, Math.min(height - pad.bottom - tooltipH - 6, activeTopY - 12));
+  const tooltipY = Math.max(6, Math.min(height - pad.bottom - tooltipH - 6, activeTopY - 14));
 
   return (
     <div className="w-full select-none">
@@ -83,7 +82,6 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
               onClick={() => setSelectedIdx(idx)}
               className="cursor-pointer"
             >
-              {/* Invisible wide hit area */}
               <rect
                 x={pad.left + colW * idx}
                 y={pad.top - 10}
@@ -92,23 +90,21 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
                 fill="transparent"
               />
 
-              {/* Subtle inactive track dots */}
               {Array.from({ length: dotCount }).map((_, dIdx) => {
                 const cy = pad.top + plotH - (dIdx + 0.5) * stepY;
                 const isTopDot = dIdx === dotCount - 1;
 
                 if (isActive && isTopDot) {
                   return (
-                    <g key={dIdx}>
-                      <circle
-                        cx={cx}
-                        cy={cy}
-                        r={dotRadius + 2.5}
-                        fill="#FFFFFF"
-                        stroke="#FACC15"
-                        strokeWidth="2.8"
-                      />
-                    </g>
+                    <circle
+                      key={dIdx}
+                      cx={cx}
+                      cy={cy}
+                      r={dotRadius + 2.5}
+                      fill="#DBEAFE"
+                      stroke="#0A4BFF"
+                      strokeWidth="2.8"
+                    />
                   );
                 }
 
@@ -118,19 +114,18 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
                     cx={cx}
                     cy={cy}
                     r={dotRadius}
-                    fill={isActive ? '#FACC15' : '#6B7280'}
-                    opacity={isActive ? 1 : 0.72}
+                    fill={isActive ? '#0A4BFF' : '#94A3B8'}
+                    opacity={isActive ? 1 : 0.55}
                   />
                 );
               })}
 
-              {/* X-axis label */}
               <text
                 x={cx}
                 y={height - 6}
                 textAnchor="middle"
                 className={`text-[10px] ${
-                  isActive ? 'fill-[#111111] font-bold' : 'fill-[#6B7280] font-medium'
+                  isActive ? 'fill-[#0A4BFF] font-bold' : 'fill-[#64748B] font-medium'
                 }`}
               >
                 {item.shortLabel || item.label}
@@ -139,7 +134,7 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
           );
         })}
 
-        {/* Floating Yellow Tooltip Card */}
+        {/* Floating Royal-Blue Tooltip Card */}
         {activeItem && (
           <g transform={`translate(${tooltipX}, ${tooltipY})`} className="pointer-events-none">
             <rect
@@ -148,14 +143,12 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
               width={tooltipW}
               height={tooltipH}
               rx="12"
-              fill="#FFF475"
-              stroke="#F3E24E"
-              strokeWidth="1"
+              fill="#0A4BFF"
             />
             <text
               x="12"
               y="19"
-              className="fill-[#111111] text-[13px] font-bold"
+              className="fill-white text-[13px] font-bold"
             >
               {activeItem.value >= 100000
                 ? formatCompactINR(activeItem.value)
@@ -164,7 +157,7 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
             <text
               x="12"
               y="34"
-              className="fill-[#111111] text-[10px] font-medium opacity-75"
+              className="fill-[#DBEAFE] text-[10px] font-medium"
             >
               {activeItem.label} · {valueLabel}
             </text>
