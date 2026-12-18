@@ -59,9 +59,13 @@ export default function SimulatorPage() {
   const [loadingActuals, setLoadingActuals] = useState(false);
   const [actualsStatus, setActualsStatus] = useState(null);
 
-  const [loanAmount, setLoanAmount] = useState(1200000);
-  const [loanRatePct, setLoanRatePct] = useState(9.2);
-  const [loanTenureYears, setLoanTenureYears] = useState(5);
+  const [loanAmountStr, setLoanAmountStr] = useState('1200000');
+  const [loanRateStr, setLoanRateStr] = useState('9.2');
+  const [loanTenureStr, setLoanTenureStr] = useState('5');
+
+  const loanAmount = Math.max(0, Number(loanAmountStr) || 0);
+  const loanRatePct = Math.max(0, Number(loanRateStr) || 0);
+  const loanTenureYears = Math.max(1, Number(loanTenureStr) || 1);
 
   const totalExpenses = useMemo(
     () => expenseItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
@@ -234,6 +238,9 @@ export default function SimulatorPage() {
     setExpectedReturnPct(12.5);
     setYears(15);
     setStepUpPct(8);
+    setLoanAmountStr('1200000');
+    setLoanRateStr('9.2');
+    setLoanTenureStr('5');
     setActualsStatus({ type: 'success', text: 'Restored default What-If simulator values.' });
   };
 
@@ -726,57 +733,119 @@ export default function SimulatorPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <div className="flex justify-between text-xs mb-1.5">
-                <span className="text-[#6B7280] font-medium">Loan Amount</span>
-                <span className="text-[#111111] font-bold">{formatCompactINR(loanAmount)}</span>
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div className="p-3.5 rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="emi-loan-amount" className="text-xs text-[#6B7280] font-semibold">
+                  Loan Amount (₹)
+                </label>
+                <span className="text-[11px] font-bold text-[#111111]">
+                  {formatCompactINR(loanAmount)}
+                </span>
+              </div>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#6B7280]">
+                  ₹
+                </span>
+                <input
+                  id="emi-loan-amount"
+                  type="number"
+                  min="0"
+                  step="10000"
+                  value={loanAmountStr}
+                  onChange={(e) => setLoanAmountStr(e.target.value)}
+                  placeholder="500000"
+                  className="w-full rounded-xl bg-white border border-[#E8EFE8] pl-7 pr-3 py-1.5 text-xs font-extrabold text-[#111111] focus:outline-none focus:border-[#111111]"
+                />
               </div>
               <input
                 type="range"
                 min={100000}
                 max={10000000}
-                step={100000}
-                value={loanAmount}
-                onChange={(e) => setLoanAmount(Number(e.target.value))}
+                step={50000}
+                value={Math.min(10000000, Math.max(100000, loanAmount))}
+                onChange={(e) => setLoanAmountStr(e.target.value)}
+                aria-label="Loan Amount slider"
                 className="w-full"
               />
             </div>
 
-            <div>
-              <div className="flex justify-between text-xs mb-1.5">
-                <span className="text-[#6B7280] font-medium">Interest Rate</span>
-                <span className="text-[#111111] font-bold">{loanRatePct.toFixed(1)}%</span>
+            <div className="p-3.5 rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="emi-interest-rate" className="text-xs text-[#6B7280] font-semibold">
+                  Interest Rate (%)
+                </label>
+                <span className="text-[11px] font-bold text-[#111111]">
+                  {loanRatePct.toFixed(1)}%
+                </span>
+              </div>
+              <div className="relative">
+                <input
+                  id="emi-interest-rate"
+                  type="number"
+                  min="0"
+                  max="40"
+                  step="0.1"
+                  value={loanRateStr}
+                  onChange={(e) => setLoanRateStr(e.target.value)}
+                  placeholder="9.2"
+                  className="w-full rounded-xl bg-white border border-[#E8EFE8] pl-3 pr-7 py-1.5 text-xs font-extrabold text-[#111111] focus:outline-none focus:border-[#111111]"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#6B7280]">
+                  %
+                </span>
               </div>
               <input
                 type="range"
                 min={6.5}
                 max={16}
                 step={0.1}
-                value={loanRatePct}
-                onChange={(e) => setLoanRatePct(Number(e.target.value))}
+                value={Math.min(16, Math.max(6.5, loanRatePct))}
+                onChange={(e) => setLoanRateStr(e.target.value)}
+                aria-label="Interest Rate slider"
                 className="w-full"
               />
             </div>
 
-            <div>
-              <div className="flex justify-between text-xs mb-1.5">
-                <span className="text-[#6B7280] font-medium">Tenure</span>
-                <span className="text-[#111111] font-bold">{loanTenureYears} Yrs</span>
+            <div className="p-3.5 rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="emi-tenure-years" className="text-xs text-[#6B7280] font-semibold">
+                  Tenure (Years)
+                </label>
+                <span className="text-[11px] font-bold text-[#111111]">
+                  {loanTenureYears} {loanTenureYears === 1 ? 'Yr' : 'Yrs'}
+                </span>
+              </div>
+              <div className="relative">
+                <input
+                  id="emi-tenure-years"
+                  type="number"
+                  min="1"
+                  max="40"
+                  step="1"
+                  value={loanTenureStr}
+                  onChange={(e) => setLoanTenureStr(e.target.value)}
+                  placeholder="5"
+                  className="w-full rounded-xl bg-white border border-[#E8EFE8] pl-3 pr-10 py-1.5 text-xs font-extrabold text-[#111111] focus:outline-none focus:border-[#111111]"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#6B7280]">
+                  Yrs
+                </span>
               </div>
               <input
                 type="range"
                 min={1}
                 max={25}
                 step={1}
-                value={loanTenureYears}
-                onChange={(e) => setLoanTenureYears(Number(e.target.value))}
+                value={Math.min(25, Math.max(1, loanTenureYears))}
+                onChange={(e) => setLoanTenureStr(e.target.value)}
+                aria-label="Tenure slider"
                 className="w-full"
               />
             </div>
           </div>
 
-          <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] p-3.5">
               <p className="text-[11px] text-[#6B7280] font-medium">Monthly EMI</p>
               <p className="text-base font-extrabold text-[#111111] mt-0.5">{formatINR(emiResult.emi)}</p>
