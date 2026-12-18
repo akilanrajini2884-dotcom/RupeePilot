@@ -6,10 +6,8 @@ import {
   BotMessageSquare,
   Target,
   IndianRupee,
-  ShieldCheck,
   X,
 } from 'lucide-react';
-import { API_BASE_URL } from '../api/client';
 
 export const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -26,7 +24,6 @@ export default function Sidebar({
   onCloseMobile,
   txnCount,
   goalCount,
-  backendOnline,
 }) {
   return (
     <>
@@ -116,33 +113,6 @@ export default function Sidebar({
             );
           })}
         </nav>
-
-        {/* Backend Status Footer */}
-        <div className="p-4 border-t border-[#E8EFE8]">
-          <div className="rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] p-3.5">
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#111111]">
-                <ShieldCheck className="w-4 h-4 text-[#16A34A]" />
-                Backend API
-              </span>
-              <span
-                className={`inline-flex items-center gap-1.5 font-bold ${
-                  backendOnline ? 'text-[#16A34A]' : 'text-[#D97706]'
-                }`}
-              >
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    backendOnline ? 'bg-[#16A34A]' : 'bg-[#D97706]'
-                  }`}
-                />
-                {backendOnline ? 'Live' : 'Offline'}
-              </span>
-            </div>
-            <p className="text-[11px] text-[#6B7280] truncate" title={API_BASE_URL}>
-              {API_BASE_URL.replace(/^https?:\/\//, '')}
-            </p>
-          </div>
-        </div>
       </aside>
     </>
   );

@@ -1,5 +1,5 @@
 export const USER_PROFILE = {
-  name: 'Aarav Sharma',
+  name: 'Buddy',
   city: 'Bengaluru, KA',
   role: 'Senior Product Engineer',
   taxRegime: 'New Tax Regime (FY 2026-27)',
@@ -385,7 +385,7 @@ export const INITIAL_CHAT_MESSAGES = [
     id: 'msg-1',
     sender: 'agent',
     timestamp: '23:02',
-    text: 'Namaste Aarav! I reviewed your December cashflow (₹1,77,000 income, ₹84,850 expenses, ₹48,000 SIPs). Your savings rate is a strong 52.1%, though Swiggy & Zomato spiked to ₹13,450 this month. How can I help you optimize your plan today?',
+    text: 'Namaste Buddy! I reviewed your December cashflow (₹1,77,000 income, ₹84,850 expenses, ₹48,000 SIPs). Your savings rate is a strong 52.1%, though Swiggy & Zomato spiked to ₹13,450 this month. How can I help you optimize your plan today?',
     highlights: [
       { label: 'Net Worth', value: '₹24.30 L', tone: 'emerald' },
       { label: 'Food Overspend', value: '+₹3,950', tone: 'rose' },

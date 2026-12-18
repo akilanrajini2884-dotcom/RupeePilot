@@ -135,7 +135,6 @@ export default function App() {
         onCloseMobile={() => setMobileOpen(false)}
         txnCount={transactions.length}
         goalCount={goals.length}
-        backendOnline={backendOnline}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -157,7 +156,7 @@ export default function App() {
 
             <div className="min-w-0">
               <h2 className="text-base sm:text-lg font-extrabold text-[#111111] truncate">
-                {activePage === 'dashboard' ? 'Hi, Aarav!' : currentNav?.label || 'Dashboard'}
+                {activePage === 'dashboard' ? 'Hi, Buddy!' : currentNav?.label || 'Dashboard'}
               </h2>
               <p className="text-[11px] text-[#6B7280] font-medium truncate">
                 {activePage === 'dashboard'

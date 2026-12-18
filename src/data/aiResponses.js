@@ -1,6 +1,6 @@
 /**
  * Generates contextual financial planning advice for RupeePilot AI Agent Chat
- * grounded in Aarav's actual mock financial state.
+ * grounded in Buddy's actual mock financial state.
  */
 export function generateAgentReply(userQuery, context) {
   const q = userQuery.toLowerCase();
