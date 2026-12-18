@@ -51,7 +51,7 @@ export default function AgentChatPage({ transactions, goals, budget }) {
       id: 'welcome-1',
       sender: 'agent',
       timestamp: new Date().toTimeString().slice(0, 5),
-      text: 'Namaste! I am RupeePilot, your Personal Finance Planning Agent. Every question you ask is analyzed against your live transactions, spending totals, budget, and goals in the database. Tap a quick prompt below or ask your own question.',
+      text: 'Namaste! I am Buddy, your RupeePilot Personal Finance Planning Agent. Ask me any question about your expenses, UPI leaks, SIPs, EMI, or taxes—I will answer using your live database numbers and remember our conversation.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -87,13 +87,21 @@ export default function AgentChatPage({ transactions, goals, budget }) {
       text: trimmed,
     };
 
+    const recentHistory = messages
+      .filter((m) => m.id !== 'welcome-1' && !m.isError && m.text)
+      .slice(-10)
+      .map((m) => ({
+        role: m.sender === 'user' ? 'user' : 'assistant',
+        text: m.text,
+      }));
+
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setSending(true);
     setChatError(null);
 
     try {
-      const res = await sendAgentMessage(trimmed);
+      const res = await sendAgentMessage(trimmed, recentHistory);
       const replyText =
         res?.reply || 'Received an empty response from the RupeePilot agent.';
 

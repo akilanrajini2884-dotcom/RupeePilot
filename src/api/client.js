@@ -183,10 +183,10 @@ export async function updateBudget(data) {
   return payload?.budget || payload?.data || payload;
 }
 
-export async function sendAgentMessage(message) {
+export async function sendAgentMessage(message, history = []) {
   const payload = await request('/agent/chat', {
     method: 'POST',
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message, history }),
   });
 
   const rawSource = String(

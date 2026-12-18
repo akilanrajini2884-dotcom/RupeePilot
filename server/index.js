@@ -1,8 +1,13 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import { readDb, writeDb } from './store.js';
 import { generateChatResponse } from './agent.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -234,10 +239,12 @@ app.post('/api/agent/chat', async (req, res) => {
       return res.status(400).json({ error: 'Message is required.' });
     }
 
+    const history = Array.isArray(req.body?.history) ? req.body.history : [];
     const db = await readDb();
-    const result = await generateChatResponse(message, db);
+    const result = await generateChatResponse(message, db, history);
     res.json(result);
   } catch (err) {
+    console.error('[RupeePilot Server] /api/agent/chat error:', err);
     res.status(500).json({ error: 'AI agent failed to respond', details: err.message });
   }
 });
