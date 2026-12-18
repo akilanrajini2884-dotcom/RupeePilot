@@ -32,34 +32,36 @@ export default function Sidebar({
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-black/25 backdrop-blur-sm lg:hidden"
           onClick={onCloseMobile}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-[#111827] border-r border-slate-800/90 transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-white/90 backdrop-blur-md border-r border-[#E8EFE8] transition-transform duration-200 lg:static lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         style={{ width: '264px' }}
       >
         {/* Brand */}
-        <div className="flex items-center justify-between px-5 py-5 border-b border-slate-800/80">
+        <div className="flex items-center justify-between px-5 py-5 border-b border-[#E8EFE8]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-              <IndianRupee className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FFF475] to-[#FFEF63] border border-[#F3E24E] flex items-center justify-center text-[#111111] shadow-sm">
+              <IndianRupee className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
-              <h1 className="text-base font-bold tracking-tight text-slate-50 leading-none">
+              <h1 className="text-base font-extrabold tracking-tight text-[#111111] leading-none">
                 RupeePilot
               </h1>
-              <p className="text-[11px] text-slate-400 mt-1">AI Wealth &amp; UPI Agent</p>
+              <p className="text-[11px] text-[#6B7280] mt-1 font-medium">
+                AI Wealth &amp; UPI Agent
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onCloseMobile}
-            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+            className="lg:hidden p-1.5 rounded-full text-[#6B7280] hover:text-[#111111] hover:bg-[#F2F9F1]"
             aria-label="Close navigation"
           >
             <X className="w-5 h-5" />
@@ -67,9 +69,9 @@ export default function Sidebar({
         </div>
 
         {/* Nav Links */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Planning Workspace
+        <nav className="flex-1 px-3.5 py-5 space-y-1.5 overflow-y-auto">
+          <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
+            Workspace
           </p>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -89,18 +91,24 @@ export default function Sidebar({
                   onSelectPage(item.id);
                   onCloseMobile();
                 }}
-                className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all ${
                   isActive
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 shadow-sm'
-                    : 'text-slate-300 hover:text-slate-50 hover:bg-slate-800/60 border border-transparent'
+                    ? 'bg-[#111111] text-white shadow-soft'
+                    : 'text-[#6B7280] hover:text-[#111111] hover:bg-[#F2F9F1]'
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-emerald-400' : 'text-slate-400'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#FFF475]' : 'text-[#6B7280]'}`} />
                   {item.label}
                 </span>
                 {countBadge && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                      isActive
+                        ? 'bg-white/15 text-white'
+                        : 'bg-[#F2F9F1] text-[#111111] border border-[#E8EFE8]'
+                    }`}
+                  >
                     {countBadge}
                   </span>
                 )}
@@ -110,27 +118,27 @@ export default function Sidebar({
         </nav>
 
         {/* Backend Status Footer */}
-        <div className="p-4 border-t border-slate-800/80 space-y-3">
-          <div className="rounded-xl bg-[#0B0F19] border border-slate-800 p-3.5">
+        <div className="p-4 border-t border-[#E8EFE8]">
+          <div className="rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] p-3.5">
             <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="inline-flex items-center gap-1.5 font-medium text-slate-300">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#111111]">
+                <ShieldCheck className="w-4 h-4 text-[#16A34A]" />
                 Backend API
               </span>
               <span
-                className={`inline-flex items-center gap-1.5 font-semibold ${
-                  backendOnline ? 'text-emerald-400' : 'text-amber-400'
+                className={`inline-flex items-center gap-1.5 font-bold ${
+                  backendOnline ? 'text-[#16A34A]' : 'text-[#D97706]'
                 }`}
               >
                 <span
                   className={`w-2 h-2 rounded-full ${
-                    backendOnline ? 'bg-emerald-400' : 'bg-amber-400'
+                    backendOnline ? 'bg-[#16A34A]' : 'bg-[#D97706]'
                   }`}
                 />
-                {backendOnline ? 'Connected' : 'Offline'}
+                {backendOnline ? 'Live' : 'Offline'}
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 truncate" title={API_BASE_URL}>
+            <p className="text-[11px] text-[#6B7280] truncate" title={API_BASE_URL}>
               {API_BASE_URL.replace(/^https?:\/\//, '')}
             </p>
           </div>

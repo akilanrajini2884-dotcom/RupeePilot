@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Menu, RefreshCw, Sparkles } from 'lucide-react';
+import { Menu, RefreshCw, Sparkles, IndianRupee } from 'lucide-react';
 import Sidebar, { NAV_ITEMS } from './components/Sidebar';
+import MobileBottomNav from './components/MobileBottomNav';
 import DashboardPage from './pages/DashboardPage';
 import ExpensesPage from './pages/ExpensesPage';
 import SimulatorPage from './pages/SimulatorPage';
@@ -21,6 +22,7 @@ import {
 export default function App() {
   const [activePage, setActivePage] = useState('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [quickAddRequest, setQuickAddRequest] = useState(null);
 
   const [transactions, setTransactions] = useState([]);
   const [goals, setGoals] = useState([]);
@@ -91,7 +93,6 @@ export default function App() {
     if (inserted.length > 0) {
       setTransactions((prev) => [...inserted, ...prev]);
     } else {
-      // Refresh from backend if bulk endpoint returns only a count/message
       const refreshed = await getTransactions();
       setTransactions(refreshed);
     }
@@ -118,10 +119,15 @@ export default function App() {
     setError(null);
   };
 
+  const handleQuickAddTransaction = (type) => {
+    setQuickAddRequest({ type, nonce: Date.now() });
+    setActivePage('expenses');
+  };
+
   const currentNav = NAV_ITEMS.find((item) => item.id === activePage);
 
   return (
-    <div className="min-h-screen flex bg-[#0B0F19] text-slate-100">
+    <div className="min-h-screen flex text-[#111111]">
       <Sidebar
         activePage={activePage}
         onSelectPage={setActivePage}
@@ -133,51 +139,58 @@ export default function App() {
       />
 
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-[#0B0F19]/85 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+        {/* Clean Greeting / Top Header */}
+        <header className="sticky top-0 z-30 bg-[#F2F9F1]/80 backdrop-blur-md border-b border-[#E8EFE8]/80 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 rounded-xl bg-[#111827] border border-slate-800 text-slate-300 hover:text-slate-100"
+              className="lg:hidden p-2 rounded-full bg-white border border-[#E8EFE8] text-[#111111] shadow-sm"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
+
+            <div className="w-9 h-9 rounded-full bg-[#111111] text-[#FFF475] flex items-center justify-center font-bold shrink-0">
+              <IndianRupee className="w-4 h-4" />
+            </div>
+
             <div className="min-w-0">
-              <h2 className="text-base sm:text-lg font-semibold text-slate-50 truncate">
-                {currentNav?.label || 'Dashboard'}
+              <h2 className="text-base sm:text-lg font-extrabold text-[#111111] truncate">
+                {activePage === 'dashboard' ? 'Hi, Aarav!' : currentNav?.label || 'Dashboard'}
               </h2>
-              <p className="text-[11px] text-slate-400 truncate">
-                RupeePilot • Personal Finance Planning Agent (INR)
+              <p className="text-[11px] text-[#6B7280] font-medium truncate">
+                {activePage === 'dashboard'
+                  ? 'RupeePilot · Your Personal Finance Agent'
+                  : 'RupeePilot · Personal Finance Planning Agent (INR)'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={fetchAllData}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#111827] hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-[#FBFDF4] border border-[#E8EFE8] text-xs font-semibold text-[#111111] shadow-sm disabled:opacity-50 transition-colors"
               title="Refresh data from backend"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-emerald-400' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">{loading ? 'Syncing...' : 'Sync'}</span>
             </button>
             <button
               type="button"
               onClick={() => setActivePage('chat')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-medium text-emerald-300 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] hover:bg-neutral-800 text-xs font-semibold text-white shadow-sm transition-colors"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5 text-[#FFF475]" />
               <span className="hidden sm:inline">AI Agent</span>
             </button>
           </div>
         </header>
 
-        {/* Active Page */}
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        {/* Active Page (extra bottom padding on mobile for floating dock) */}
+        <main className="flex-1 p-4 sm:p-6 pb-24 lg:pb-8 max-w-[1440px] w-full mx-auto">
           {activePage === 'dashboard' && (
             <DashboardPage
               transactions={transactions}
@@ -188,6 +201,7 @@ export default function App() {
               onRetry={fetchAllData}
               onUpdateBudget={handleUpdateBudget}
               onNavigate={setActivePage}
+              onQuickAddTransaction={handleQuickAddTransaction}
             />
           )}
           {activePage === 'expenses' && (
@@ -199,9 +213,10 @@ export default function App() {
               onAddTransaction={handleAddTransaction}
               onDeleteTransaction={handleDeleteTransaction}
               onBulkAddTransactions={handleBulkAddTransactions}
+              quickAddRequest={quickAddRequest}
             />
           )}
-          {activePage === 'simulator' && <SimulatorPage transactions={transactions} />}
+          {activePage === 'simulator' && <SimulatorPage />}
           {activePage === 'chat' && (
             <AgentChatPage
               transactions={transactions}
@@ -221,6 +236,9 @@ export default function App() {
           )}
         </main>
       </div>
+
+      {/* Mobile Floating Pill Bottom Navigation */}
+      <MobileBottomNav activePage={activePage} onSelectPage={setActivePage} />
     </div>
   );
 }

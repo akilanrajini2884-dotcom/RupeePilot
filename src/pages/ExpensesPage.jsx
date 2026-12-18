@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
   Plus,
@@ -37,6 +37,7 @@ export default function ExpensesPage({
   onAddTransaction,
   onDeleteTransaction,
   onBulkAddTransactions,
+  quickAddRequest,
 }) {
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
@@ -57,6 +58,17 @@ export default function ExpensesPage({
     category: 'Food & Swiggy/Zomato',
     mode: 'UPI',
   });
+
+  useEffect(() => {
+    if (quickAddRequest?.type) {
+      setShowAddForm(true);
+      setForm((prev) => ({
+        ...prev,
+        type: quickAddRequest.type,
+        category: quickAddRequest.type === 'income' ? 'Salary' : 'Food & Swiggy/Zomato',
+      }));
+    }
+  }, [quickAddRequest]);
 
   const filteredTxns = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -193,14 +205,14 @@ export default function ExpensesPage({
       <ErrorBanner error={error} onRetry={onRetry} />
 
       {/* Header & Action Controls */}
-      <div className="rounded-2xl bg-[#111827] border border-slate-800/90 p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-slate-100">Expenses &amp; UPI Ledger</h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <h2 className="text-lg font-extrabold text-[#111111]">Expenses &amp; UPI Ledger</h2>
+          <p className="text-xs text-[#6B7280] mt-1">
             Showing {filteredTxns.length} transactions · Inflow{' '}
-            <span className="text-emerald-400 font-semibold">{formatINR(totals.income)}</span> ·
+            <span className="text-[#16A34A] font-bold">{formatINR(totals.income)}</span> ·
             Outflow{' '}
-            <span className="text-rose-400 font-semibold">{formatINR(totals.expense)}</span>
+            <span className="text-[#DC2626] font-bold">{formatINR(totals.expense)}</span>
           </p>
         </div>
 
@@ -215,7 +227,7 @@ export default function ExpensesPage({
           <button
             type="button"
             onClick={handleDownloadSampleCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B0F19] hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F2F9F1] hover:bg-[#E6F3EA] border border-[#E8EFE8] text-xs font-semibold text-[#111111] transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             Sample CSV
@@ -224,19 +236,19 @@ export default function ExpensesPage({
             type="button"
             disabled={uploadingCsv}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B0F19] hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-100 disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FFF475] hover:bg-[#FFEF63] border border-[#F3E24E] text-xs font-bold text-[#111111] disabled:opacity-50 transition-colors"
           >
             {uploadingCsv ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              <Upload className="w-3.5 h-3.5 text-emerald-400" />
+              <Upload className="w-3.5 h-3.5" />
             )}
             {uploadingCsv ? 'Uploading CSV...' : 'Upload CSV Statement'}
           </button>
           <button
             type="button"
             onClick={() => setShowAddForm((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] hover:bg-neutral-800 text-white font-semibold text-xs transition-colors"
           >
             {showAddForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             {showAddForm ? 'Close' : 'Add Expense/Income'}
@@ -247,13 +259,13 @@ export default function ExpensesPage({
       {/* Feedback Banner */}
       {actionFeedback && (
         <div
-          className={`rounded-xl border px-4 py-3 text-xs flex items-center justify-between gap-2 ${
+          className={`rounded-2xl border px-4 py-3 text-xs flex items-center justify-between gap-2 ${
             actionFeedback.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+              ? 'bg-[#ECFDF3] border-[#D1FADF] text-[#16A34A]'
+              : 'bg-[#FEF2F2] border-[#FECACA] text-[#DC2626]'
           }`}
         >
-          <span className="inline-flex items-center gap-2">
+          <span className="inline-flex items-center gap-2 font-semibold">
             {actionFeedback.type === 'success' ? (
               <CheckCircle2 className="w-4 h-4" />
             ) : (
@@ -275,10 +287,10 @@ export default function ExpensesPage({
       {showAddForm && (
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl bg-[#111827] border border-emerald-500/30 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3"
+          className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3"
         >
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1">Type</label>
+            <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Type</label>
             <select
               value={form.type}
               onChange={(e) =>
@@ -288,25 +300,27 @@ export default function ExpensesPage({
                   category: e.target.value === 'income' ? 'Salary' : 'Food & Swiggy/Zomato',
                 })
               }
-              className="w-full rounded-xl bg-[#0B0F19] border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+              className="w-full rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] px-3 py-2 text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#111111]"
             >
               <option value="expense">Expense (-₹)</option>
               <option value="income">Income (+₹)</option>
             </select>
           </div>
           <div className="lg:col-span-2">
-            <label className="block text-[11px] text-slate-400 mb-1">Description / Merchant</label>
+            <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">
+              Description / Merchant
+            </label>
             <input
               type="text"
               required
               placeholder="e.g., Swiggy, Rent, Salary, Airtel"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full rounded-xl bg-[#0B0F19] border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+              className="w-full rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] px-3.5 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
             />
           </div>
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1">Amount (₹)</label>
+            <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Amount (₹)</label>
             <input
               type="number"
               required
@@ -315,15 +329,15 @@ export default function ExpensesPage({
               placeholder="850"
               value={form.amount}
               onChange={(e) => setForm({ ...form, amount: e.target.value })}
-              className="w-full rounded-xl bg-[#0B0F19] border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+              className="w-full rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] px-3.5 py-2 text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#111111]"
             />
           </div>
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1">Category</label>
+            <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Category</label>
             <select
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className="w-full rounded-xl bg-[#0B0F19] border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+              className="w-full rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
             >
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -333,27 +347,27 @@ export default function ExpensesPage({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1">Date</label>
+            <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Date</label>
             <input
               type="date"
               required
               value={form.date}
               onChange={(e) => setForm({ ...form, date: e.target.value })}
-              className="w-full rounded-xl bg-[#0B0F19] border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+              className="w-full rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] px-3 py-2 text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
             />
           </div>
-          <div className="sm:col-span-2 lg:col-span-6 flex items-center justify-between gap-3 pt-1">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-400">Payment Mode:</span>
+          <div className="sm:col-span-2 lg:col-span-6 flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-semibold text-[#6B7280]">Mode:</span>
               {['UPI', 'NEFT', 'Credit Card', 'Auto-Debit'].map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setForm({ ...form, mode: m })}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] border ${
+                  className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
                     form.mode === m
-                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                      : 'bg-[#0B0F19] border-slate-800 text-slate-400'
+                      ? 'bg-[#111111] border-[#111111] text-white'
+                      : 'bg-[#F2F9F1] border-[#E8EFE8] text-[#6B7280] hover:text-[#111111]'
                   }`}
                 >
                   {m}
@@ -363,7 +377,7 @@ export default function ExpensesPage({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-semibold text-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#111111] hover:bg-neutral-800 disabled:opacity-50 text-white font-semibold text-xs transition-colors"
             >
               {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {submitting ? 'Saving...' : 'Save Transaction'}
@@ -373,21 +387,21 @@ export default function ExpensesPage({
       )}
 
       {/* Search, Filters & Table */}
-      <div className="rounded-2xl bg-[#111827] border border-slate-800/90 p-5 space-y-4">
+      <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[220px] max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search description, category, or date..."
-              className="w-full rounded-xl bg-[#0B0F19] border border-slate-800 pl-9 pr-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+              className="w-full rounded-full bg-[#F2F9F1] border border-[#E8EFE8] pl-10 pr-4 py-2 text-xs text-[#111111] placeholder:text-[#6B7280] focus:outline-none focus:border-[#111111]"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-slate-400 inline-flex items-center gap-1">
+            <span className="text-xs text-[#6B7280] inline-flex items-center gap-1 font-medium">
               <Filter className="w-3.5 h-3.5" /> Type:
             </span>
             {['All', 'Expenses', 'Income'].map((tab) => (
@@ -395,10 +409,10 @@ export default function ExpensesPage({
                 key={tab}
                 type="button"
                 onClick={() => setTypeFilter(tab)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                   typeFilter === tab
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                    : 'bg-[#0B0F19] text-slate-300 border border-slate-800 hover:border-slate-700'
+                    ? 'bg-[#111111] text-white'
+                    : 'bg-[#F2F9F1] text-[#6B7280] hover:text-[#111111]'
                 }`}
               >
                 {tab}
@@ -408,7 +422,7 @@ export default function ExpensesPage({
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="rounded-lg bg-[#0B0F19] border border-slate-800 px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+              className="rounded-full bg-[#F2F9F1] border border-[#E8EFE8] px-3.5 py-1.5 text-xs font-medium text-[#111111] focus:outline-none focus:border-[#111111]"
             >
               <option value="All">All Categories</option>
               {Array.from(new Set(transactions.map((t) => t.category))).map((c) => (
@@ -423,32 +437,34 @@ export default function ExpensesPage({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                <th className="py-3 pr-4 font-semibold">Date</th>
-                <th className="py-3 px-4 font-semibold">Description</th>
-                <th className="py-3 px-4 font-semibold">Category</th>
-                <th className="py-3 px-4 font-semibold">Mode</th>
-                <th className="py-3 px-4 font-semibold text-right">Amount</th>
-                <th className="py-3 pl-4 font-semibold text-right">Action</th>
+              <tr className="border-b border-[#E8EFE8] text-[11px] uppercase tracking-wider text-[#6B7280]">
+                <th className="py-3 pr-4 font-bold">Date</th>
+                <th className="py-3 px-4 font-bold">Description</th>
+                <th className="py-3 px-4 font-bold">Category</th>
+                <th className="py-3 px-4 font-bold">Mode</th>
+                <th className="py-3 px-4 font-bold text-right">Amount</th>
+                <th className="py-3 pl-4 font-bold text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 text-xs">
+            <tbody className="divide-y divide-[#F2F9F1] text-xs">
               {filteredTxns.map((txn) => {
                 const isCredit = txn.amount >= 0;
                 const isDeleting = deletingId === txn.id;
                 return (
-                  <tr key={txn.id} className="hover:bg-slate-800/30 transition-colors">
-                    <td className="py-3.5 pr-4 text-slate-300 whitespace-nowrap">{txn.date}</td>
-                    <td className="py-3.5 px-4 font-medium text-slate-100">{txn.description}</td>
+                  <tr key={txn.id} className="hover:bg-[#F2F9F1]/60 transition-colors">
+                    <td className="py-3.5 pr-4 text-[#6B7280] whitespace-nowrap font-medium">
+                      {txn.date}
+                    </td>
+                    <td className="py-3.5 px-4 font-bold text-[#111111]">{txn.description}</td>
                     <td className="py-3.5 px-4">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#0B0F19] border border-slate-800 text-slate-300 text-[11px]">
+                      <span className="px-2.5 py-1 rounded-full bg-[#F2F9F1] border border-[#E8EFE8] text-[#111111] text-[11px] font-medium">
                         {txn.category}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-400">{txn.mode || 'UPI'}</td>
+                    <td className="py-3.5 px-4 text-[#6B7280]">{txn.mode || 'UPI'}</td>
                     <td
-                      className={`py-3.5 px-4 text-right font-semibold whitespace-nowrap ${
-                        isCredit ? 'text-emerald-400' : 'text-rose-400'
+                      className={`py-3.5 px-4 text-right font-extrabold whitespace-nowrap ${
+                        isCredit ? 'text-[#16A34A]' : 'text-[#DC2626]'
                       }`}
                     >
                       {formatINR(txn.amount, { showSign: true })}
@@ -458,7 +474,7 @@ export default function ExpensesPage({
                         type="button"
                         disabled={isDeleting}
                         onClick={() => handleDelete(txn.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 transition-colors"
+                        className="p-2 rounded-full text-[#6B7280] hover:text-[#DC2626] hover:bg-[#FEF2F2] disabled:opacity-40 transition-colors"
                         title="Delete transaction"
                       >
                         {isDeleting ? (
@@ -473,8 +489,8 @@ export default function ExpensesPage({
               })}
               {filteredTxns.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-slate-400">
-                    No transactions match your search. Add one above or upload a CSV statement (`date,description,amount,category`).
+                  <td colSpan={6} className="py-10 text-center text-[#6B7280]">
+                    No transactions match your search. Add one above or upload a CSV statement.
                   </td>
                 </tr>
               )}

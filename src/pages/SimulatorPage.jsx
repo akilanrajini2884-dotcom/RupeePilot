@@ -59,7 +59,6 @@ export default function SimulatorPage() {
   const [loadingActuals, setLoadingActuals] = useState(false);
   const [actualsStatus, setActualsStatus] = useState(null);
 
-  // EMI Impact Checker state
   const [loanAmount, setLoanAmount] = useState(1200000);
   const [loanRatePct, setLoanRatePct] = useState(9.2);
   const [loanTenureYears, setLoanTenureYears] = useState(5);
@@ -69,9 +68,7 @@ export default function SimulatorPage() {
     [expenseItems]
   );
 
-  // Surplus after Expenses and SIP
   const monthlySurplus = monthlyIncome - totalExpenses - monthlySIP;
-  // Overall savings rate = (SIP + Surplus) / Income = (Income - Expenses) / Income
   const totalSavedMonthly = monthlyIncome - totalExpenses;
   const savingsRatePct =
     monthlyIncome > 0 ? Number(((totalSavedMonthly / monthlyIncome) * 100).toFixed(1)) : 0;
@@ -109,7 +106,6 @@ export default function SimulatorPage() {
   const estimatedReturns = Math.max(0, finalCorpus - totalInvested);
   const inflationAdjusted = Math.round(finalCorpus / Math.pow(1.06, years));
 
-  // Category totals for pure CSS bar breakdown
   const categoryBreakdown = useMemo(() => {
     const map = {};
     expenseItems.forEach((item) => {
@@ -213,9 +209,7 @@ export default function SimulatorPage() {
           amount: Math.round(amount),
         }));
 
-      if (importedRows.length > 0) {
-        setExpenseItems(importedRows);
-      }
+      if (importedRows.length > 0) setExpenseItems(importedRows);
       if (actualIncome > 0) setMonthlyIncome(Math.round(actualIncome));
       if (actualSip > 0) setMonthlySIP(Math.round(actualSip));
 
@@ -248,7 +242,6 @@ export default function SimulatorPage() {
     setActualsStatus(null);
   };
 
-  // Income allocation bar percentages
   const expBarPct =
     monthlyIncome > 0 ? Math.min(100, (totalExpenses / monthlyIncome) * 100) : 0;
   const sipBarPct =
@@ -260,14 +253,16 @@ export default function SimulatorPage() {
   return (
     <div className="space-y-6">
       {/* Header Bar */}
-      <div className="rounded-2xl bg-[#111827] border border-slate-800/90 p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
-            <SlidersHorizontal className="w-5 h-5 text-emerald-400" />
+          <h2 className="text-lg font-extrabold text-[#111111] flex items-center gap-2">
+            <span className="p-2 rounded-2xl bg-[#FFF475] text-[#111111]">
+              <SlidersHorizontal className="w-4 h-4" />
+            </span>
             What-If Financial &amp; SIP Simulator
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
-            Customize individual monthly expenses, type exact income &amp; SIP targets, and model long-term wealth in ₹ Lakhs/Crores
+          <p className="text-xs text-[#6B7280] mt-1">
+            Customize monthly expenses, enter exact income &amp; SIP targets, and project wealth in ₹ Lakhs/Crores
           </p>
         </div>
 
@@ -276,7 +271,7 @@ export default function SimulatorPage() {
             type="button"
             disabled={loadingActuals}
             onClick={handleLoadFromActuals}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-medium text-emerald-300 disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FFF475] hover:bg-[#FFEF63] border border-[#F3E24E] text-xs font-bold text-[#111111] disabled:opacity-50 transition-colors"
           >
             {loadingActuals ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -288,7 +283,7 @@ export default function SimulatorPage() {
           <button
             type="button"
             onClick={handleClearExpenses}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B0F19] hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F2F9F1] hover:bg-[#E6F3EA] text-xs font-semibold text-[#111111] transition-colors"
           >
             <Eraser className="w-3.5 h-3.5" />
             Clear Expenses
@@ -296,7 +291,7 @@ export default function SimulatorPage() {
           <button
             type="button"
             onClick={handleResetDefaults}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B0F19] hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] hover:bg-neutral-800 text-xs font-semibold text-white transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset
@@ -306,10 +301,10 @@ export default function SimulatorPage() {
 
       {actualsStatus && (
         <div
-          className={`rounded-xl border px-4 py-2.5 text-xs flex items-center gap-2 ${
+          className={`rounded-2xl border px-4 py-2.5 text-xs font-semibold flex items-center gap-2 ${
             actualsStatus.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+              ? 'bg-[#ECFDF3] border-[#D1FADF] text-[#16A34A]'
+              : 'bg-[#FEF2F2] border-[#FECACA] text-[#DC2626]'
           }`}
         >
           {actualsStatus.type === 'success' ? (
@@ -323,103 +318,79 @@ export default function SimulatorPage() {
 
       {/* Top Live Calculation KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-        <div className="rounded-2xl bg-[#111827] border border-slate-800/90 p-4">
-          <p className="text-[11px] uppercase tracking-wider text-slate-400">
-            Total Monthly Expenses
-          </p>
-          <p className="text-xl font-bold text-rose-400 mt-1">{formatINR(totalExpenses)}</p>
-          <p className="text-[11px] text-slate-400 mt-1">
-            {expenseItems.length} custom expense items
-          </p>
+        <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-5">
+          <p className="text-[11px] font-semibold text-[#6B7280]">Total Monthly Expenses</p>
+          <p className="text-xl font-extrabold text-[#DC2626] mt-1">{formatINR(totalExpenses)}</p>
+          <p className="text-[11px] text-[#6B7280] mt-1">{expenseItems.length} custom items</p>
         </div>
 
-        <div className="rounded-2xl bg-[#111827] border border-slate-800/90 p-4">
-          <p className="text-[11px] uppercase tracking-wider text-slate-400">
-            Monthly Surplus (After SIP)
-          </p>
+        <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-5">
+          <p className="text-[11px] font-semibold text-[#6B7280]">Monthly Surplus (After SIP)</p>
           <p
-            className={`text-xl font-bold mt-1 ${
-              monthlySurplus >= 0 ? 'text-emerald-400' : 'text-rose-400'
+            className={`text-xl font-extrabold mt-1 ${
+              monthlySurplus >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
             }`}
           >
             {formatINR(monthlySurplus, { showSign: true })}
           </p>
-          <p className="text-[11px] text-slate-400 mt-1">
+          <p className="text-[11px] text-[#6B7280] mt-1">
             Savings Rate:{' '}
-            <span
-              className={`font-semibold ${
-                savingsRatePct >= 30
-                  ? 'text-emerald-400'
-                  : savingsRatePct >= 15
-                  ? 'text-amber-400'
-                  : 'text-rose-400'
-              }`}
-            >
-              {savingsRatePct}%
-            </span>
+            <span className="font-bold text-[#111111]">{savingsRatePct}%</span>
           </p>
         </div>
 
-        <div className="rounded-2xl bg-[#111827] border border-slate-800/90 p-4">
-          <p className="text-[11px] uppercase tracking-wider text-slate-400">
-            Total Invested ({years} Yrs)
-          </p>
-          <p className="text-xl font-bold text-slate-100 mt-1">
+        <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-5">
+          <p className="text-[11px] font-semibold text-[#6B7280]">Total Invested ({years} Yrs)</p>
+          <p className="text-xl font-extrabold text-[#111111] mt-1">
             {formatCompactINR(totalInvested)}
           </p>
-          <p className="text-[11px] text-slate-400 mt-1">
-            Starting SIP {formatINR(monthlySIP)}/mo · {stepUpPct}% step-up
+          <p className="text-[11px] text-[#6B7280] mt-1">
+            {formatINR(monthlySIP)}/mo · {stepUpPct}% step-up
           </p>
         </div>
 
-        <div className="rounded-2xl bg-[#111827] border border-slate-800/90 p-4">
-          <p className="text-[11px] uppercase tracking-wider text-slate-400">
-            Estimated Returns
-          </p>
-          <p className="text-xl font-bold text-amber-400 mt-1">
+        <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-5">
+          <p className="text-[11px] font-semibold text-[#6B7280]">Estimated Returns</p>
+          <p className="text-xl font-extrabold text-[#16A34A] mt-1">
             +{formatCompactINR(estimatedReturns)}
           </p>
-          <p className="text-[11px] text-slate-400 mt-1">
-            At {expectedReturnPct.toFixed(1)}% expected CAGR
+          <p className="text-[11px] text-[#6B7280] mt-1">
+            At {expectedReturnPct.toFixed(1)}% CAGR
           </p>
         </div>
 
-        <div className="rounded-2xl bg-[#111827] border border-emerald-500/30 p-4">
-          <p className="text-[11px] uppercase tracking-wider text-slate-400">
-            Final Wealth Corpus
-          </p>
-          <p className="text-xl font-bold text-emerald-400 mt-1">
+        <div className="rounded-3xl bg-gradient-to-br from-[#FFF475] to-[#FFEF63] border border-[#F3E24E] shadow-soft p-5">
+          <p className="text-[11px] font-bold text-[#111111]/75">Final Wealth Corpus</p>
+          <p className="text-xl font-extrabold text-[#111111] mt-1">
             {formatCompactINR(finalCorpus)}
           </p>
-          <p className="text-[11px] text-slate-400 mt-1">
-            Today&apos;s value (6% CPI): {formatCompactINR(inflationAdjusted)}
+          <p className="text-[11px] text-[#111111]/75 mt-1 font-medium">
+            6% CPI real: {formatCompactINR(inflationAdjusted)}
           </p>
         </div>
       </div>
 
-      {/* Main Split: Custom Monthly Expenses + Income/SIP Controls + Chart */}
+      {/* Main Split */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        {/* Left: Custom Monthly Expenses Panel */}
-        <div className="xl:col-span-5 rounded-2xl bg-[#111827] border border-slate-800/90 p-5 flex flex-col justify-between gap-4">
+        {/* Left: Custom Monthly Expenses */}
+        <div className="xl:col-span-5 rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-6 flex flex-col justify-between gap-4">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-semibold text-slate-100">
-                  Custom Monthly Expenses
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Edit amounts inline, remove rows, or add new expenses
+                <h3 className="text-base font-bold text-[#111111]">Custom Monthly Expenses</h3>
+                <p className="text-xs text-[#6B7280] mt-0.5">
+                  Edit amounts inline, delete rows, or add new items
                 </p>
               </div>
-              <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-300">
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#FEF2F2] text-[#DC2626]">
                 {formatINR(totalExpenses)}
               </span>
             </div>
 
-            {/* Quick Add Expense Item Form */}
+            {/* Quick Add Form */}
             <form
               onSubmit={handleAddItem}
-              className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-xl bg-[#0B0F19] border border-slate-800"
+              className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8]"
             >
               <input
                 type="text"
@@ -427,12 +398,12 @@ export default function SimulatorPage() {
                 placeholder="Item (e.g., Gym, Maid)"
                 value={newItem.name}
                 onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
-                className="sm:col-span-5 rounded-lg bg-[#111827] border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                className="sm:col-span-5 rounded-xl bg-white border border-[#E8EFE8] px-2.5 py-1.5 text-xs text-[#111111] placeholder:text-[#6B7280] focus:outline-none focus:border-[#111111]"
               />
               <select
                 value={newItem.category}
                 onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
-                className="sm:col-span-3 rounded-lg bg-[#111827] border border-slate-700 px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+                className="sm:col-span-3 rounded-xl bg-white border border-[#E8EFE8] px-2 py-1.5 text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
               >
                 {EXPENSE_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -447,36 +418,36 @@ export default function SimulatorPage() {
                 placeholder="₹ Amt"
                 value={newItem.amount}
                 onChange={(e) => setNewItem({ ...newItem, amount: e.target.value })}
-                className="sm:col-span-2 rounded-lg bg-[#111827] border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                className="sm:col-span-2 rounded-xl bg-white border border-[#E8EFE8] px-2.5 py-1.5 text-xs text-[#111111] placeholder:text-[#6B7280] focus:outline-none focus:border-[#111111]"
               />
               <button
                 type="submit"
-                className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs py-1.5 transition-colors"
+                className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-xl bg-[#111111] hover:bg-neutral-800 text-white font-semibold text-xs py-1.5 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add
               </button>
             </form>
 
-            {/* Editable Expense Rows */}
+            {/* Editable Rows */}
             <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
               {expenseItems.map((item) => (
                 <div
                   key={item.id}
-                  className="grid grid-cols-12 items-center gap-2 p-2.5 rounded-xl bg-[#0B0F19] border border-slate-800/80 hover:border-slate-700/80 transition-colors"
+                  className="grid grid-cols-12 items-center gap-2 p-2.5 rounded-2xl bg-[#FBFDF4] border border-[#E8EFE8] hover:border-[#D5E3D6] transition-colors"
                 >
                   <input
                     type="text"
                     value={item.name}
                     onChange={(e) => handleUpdateItem(item.id, 'name', e.target.value)}
                     aria-label="Expense item name"
-                    className="col-span-5 bg-transparent border border-transparent focus:border-slate-700 rounded-md px-1.5 py-1 text-xs font-medium text-slate-100 focus:outline-none"
+                    className="col-span-5 bg-transparent border border-transparent focus:border-[#E8EFE8] rounded-lg px-1.5 py-1 text-xs font-semibold text-[#111111] focus:outline-none"
                   />
                   <select
                     value={item.category}
                     onChange={(e) => handleUpdateItem(item.id, 'category', e.target.value)}
                     aria-label="Expense category"
-                    className="col-span-3 bg-[#111827] border border-slate-800 rounded-md px-1.5 py-1 text-[11px] text-slate-300 focus:outline-none focus:border-emerald-500"
+                    className="col-span-3 bg-white border border-[#E8EFE8] rounded-lg px-1.5 py-1 text-[11px] text-[#6B7280] focus:outline-none focus:border-[#111111]"
                   >
                     {!EXPENSE_CATEGORIES.includes(item.category) && (
                       <option value={item.category}>{item.category}</option>
@@ -488,7 +459,7 @@ export default function SimulatorPage() {
                     ))}
                   </select>
                   <div className="col-span-3 relative">
-                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">
+                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-[#6B7280]">
                       ₹
                     </span>
                     <input
@@ -498,13 +469,13 @@ export default function SimulatorPage() {
                       value={item.amount}
                       onChange={(e) => handleUpdateItem(item.id, 'amount', e.target.value)}
                       aria-label="Expense monthly amount"
-                      className="w-full bg-[#111827] border border-slate-700 rounded-md pl-5 pr-2 py-1 text-xs font-semibold text-slate-100 text-right focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-white border border-[#E8EFE8] rounded-lg pl-5 pr-2 py-1 text-xs font-bold text-[#111111] text-right focus:outline-none focus:border-[#111111]"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => handleDeleteItem(item.id)}
-                    className="col-span-1 flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                    className="col-span-1 flex items-center justify-center p-1.5 rounded-full text-[#6B7280] hover:text-[#DC2626] hover:bg-[#FEF2F2] transition-colors"
                     title="Delete expense row"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -513,32 +484,31 @@ export default function SimulatorPage() {
               ))}
 
               {expenseItems.length === 0 && (
-                <div className="py-8 text-center rounded-xl bg-[#0B0F19] border border-dashed border-slate-800 text-xs text-slate-400">
+                <div className="py-8 text-center rounded-2xl bg-[#F2F9F1] border border-dashed border-[#D5E3D6] text-xs text-[#6B7280]">
                   No custom expenses added. Use the form above or click{' '}
-                  <span className="text-emerald-400 font-medium">Load from My Actual Expenses</span>.
+                  <span className="text-[#111111] font-bold">Load from My Actual Expenses</span>.
                 </div>
               )}
             </div>
           </div>
 
-          {/* Pure CSS Category Share Bars */}
           {categoryBreakdown.length > 0 && (
-            <div className="pt-3 border-t border-slate-800 space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="pt-3 border-t border-[#E8EFE8] space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
                 Expense Share by Category
               </p>
               <div className="space-y-1.5">
                 {categoryBreakdown.slice(0, 4).map((cat) => (
                   <div key={cat.category} className="space-y-1">
                     <div className="flex justify-between text-[11px]">
-                      <span className="text-slate-300">{cat.category}</span>
-                      <span className="text-slate-200 font-medium">
+                      <span className="text-[#111111] font-medium">{cat.category}</span>
+                      <span className="text-[#111111] font-bold">
                         {formatINR(cat.amount)} ({cat.pct}%)
                       </span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div className="w-full h-1.5 rounded-full bg-[#F2F9F1] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-amber-400"
+                        className="h-full rounded-full bg-[#111111]"
                         style={{ width: `${cat.pct}%` }}
                       />
                     </div>
@@ -549,22 +519,20 @@ export default function SimulatorPage() {
           )}
         </div>
 
-        {/* Right: Income / SIP Controls & Wealth Projection Chart */}
+        {/* Right: Controls & Projection Chart */}
         <div className="xl:col-span-7 space-y-5">
-          {/* Income & SIP Manual + Slider Controls */}
-          <div className="rounded-2xl bg-[#111827] border border-slate-800/90 p-5 space-y-4">
+          <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-6 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Monthly Income */}
-              <div className="p-3.5 rounded-xl bg-[#0B0F19] border border-slate-800 space-y-2">
+              <div className="p-4 rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-medium text-slate-300">Monthly Income (₹)</label>
+                  <label className="text-xs font-bold text-[#111111]">Monthly Income (₹)</label>
                   <input
                     type="number"
                     min="0"
                     step="1000"
                     value={monthlyIncome}
                     onChange={(e) => setMonthlyIncome(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-32 rounded-lg bg-[#111827] border border-slate-700 px-2.5 py-1 text-xs font-bold text-emerald-400 text-right focus:outline-none focus:border-emerald-500"
+                    className="w-32 rounded-xl bg-white border border-[#E8EFE8] px-2.5 py-1 text-xs font-extrabold text-[#16A34A] text-right focus:outline-none focus:border-[#111111]"
                   />
                 </div>
                 <input
@@ -578,10 +546,9 @@ export default function SimulatorPage() {
                 />
               </div>
 
-              {/* Monthly SIP */}
-              <div className="p-3.5 rounded-xl bg-[#0B0F19] border border-slate-800 space-y-2">
+              <div className="p-4 rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-medium text-slate-300">
+                  <label className="text-xs font-bold text-[#111111]">
                     Monthly SIP Investment (₹)
                   </label>
                   <input
@@ -590,7 +557,7 @@ export default function SimulatorPage() {
                     step="500"
                     value={monthlySIP}
                     onChange={(e) => setMonthlySIP(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-32 rounded-lg bg-[#111827] border border-slate-700 px-2.5 py-1 text-xs font-bold text-emerald-400 text-right focus:outline-none focus:border-emerald-500"
+                    className="w-32 rounded-xl bg-white border border-[#E8EFE8] px-2.5 py-1 text-xs font-extrabold text-[#111111] text-right focus:outline-none focus:border-[#111111]"
                   />
                 </div>
                 <input
@@ -606,10 +573,9 @@ export default function SimulatorPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {/* Expected Return % */}
-              <div className="p-3 rounded-xl bg-[#0B0F19] border border-slate-800 space-y-1.5">
+              <div className="p-3.5 rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs text-slate-300">Expected Return %</label>
+                  <label className="text-xs font-semibold text-[#111111]">Return %</label>
                   <input
                     type="number"
                     min="1"
@@ -619,7 +585,7 @@ export default function SimulatorPage() {
                     onChange={(e) =>
                       setExpectedReturnPct(Math.max(0, Math.min(30, Number(e.target.value) || 0)))
                     }
-                    className="w-16 rounded-md bg-[#111827] border border-slate-700 px-2 py-0.5 text-xs font-bold text-amber-400 text-right focus:outline-none focus:border-emerald-500"
+                    className="w-16 rounded-lg bg-white border border-[#E8EFE8] px-2 py-0.5 text-xs font-bold text-[#111111] text-right focus:outline-none focus:border-[#111111]"
                   />
                 </div>
                 <input
@@ -633,10 +599,9 @@ export default function SimulatorPage() {
                 />
               </div>
 
-              {/* Time Horizon */}
-              <div className="p-3 rounded-xl bg-[#0B0F19] border border-slate-800 space-y-1.5">
+              <div className="p-3.5 rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs text-slate-300">Time Horizon (Yrs)</label>
+                  <label className="text-xs font-semibold text-[#111111]">Horizon (Yrs)</label>
                   <input
                     type="number"
                     min="1"
@@ -646,7 +611,7 @@ export default function SimulatorPage() {
                     onChange={(e) =>
                       setYears(Math.max(1, Math.min(40, Number(e.target.value) || 1)))
                     }
-                    className="w-16 rounded-md bg-[#111827] border border-slate-700 px-2 py-0.5 text-xs font-bold text-slate-100 text-right focus:outline-none focus:border-emerald-500"
+                    className="w-16 rounded-lg bg-white border border-[#E8EFE8] px-2 py-0.5 text-xs font-bold text-[#111111] text-right focus:outline-none focus:border-[#111111]"
                   />
                 </div>
                 <input
@@ -660,10 +625,9 @@ export default function SimulatorPage() {
                 />
               </div>
 
-              {/* Annual SIP Step-up */}
-              <div className="p-3 rounded-xl bg-[#0B0F19] border border-slate-800 space-y-1.5">
+              <div className="p-3.5 rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs text-slate-300">Annual Step-Up %</label>
+                  <label className="text-xs font-semibold text-[#111111]">Step-Up %</label>
                   <input
                     type="number"
                     min="0"
@@ -673,7 +637,7 @@ export default function SimulatorPage() {
                     onChange={(e) =>
                       setStepUpPct(Math.max(0, Math.min(25, Number(e.target.value) || 0)))
                     }
-                    className="w-16 rounded-md bg-[#111827] border border-slate-700 px-2 py-0.5 text-xs font-bold text-emerald-400 text-right focus:outline-none focus:border-emerald-500"
+                    className="w-16 rounded-lg bg-white border border-[#E8EFE8] px-2 py-0.5 text-xs font-bold text-[#16A34A] text-right focus:outline-none focus:border-[#111111]"
                   />
                 </div>
                 <input
@@ -688,47 +652,43 @@ export default function SimulatorPage() {
               </div>
             </div>
 
-            {/* Monthly Cashflow Allocation Bar */}
             <div className="space-y-1.5 pt-1">
-              <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-400 gap-2">
-                <span>Monthly Income Allocation</span>
-                <div className="flex items-center gap-3">
-                  <span className="text-rose-400">Expenses {formatINR(totalExpenses)}</span>
-                  <span className="text-emerald-400">SIP {formatINR(monthlySIP)}</span>
-                  <span className={monthlySurplus >= 0 ? 'text-amber-400' : 'text-rose-400'}>
+              <div className="flex flex-wrap items-center justify-between text-[11px] text-[#6B7280] gap-2">
+                <span className="font-semibold text-[#111111]">Monthly Income Split</span>
+                <div className="flex items-center gap-3 font-semibold">
+                  <span className="text-[#DC2626]">Expenses {formatINR(totalExpenses)}</span>
+                  <span className="text-[#16A34A]">SIP {formatINR(monthlySIP)}</span>
+                  <span className={monthlySurplus >= 0 ? 'text-[#111111]' : 'text-[#DC2626]'}>
                     Surplus {formatINR(monthlySurplus, { showSign: true })}
                   </span>
                 </div>
               </div>
-              <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden flex">
+              <div className="w-full h-3 rounded-full bg-[#F2F9F1] overflow-hidden flex">
                 <div
-                  className="h-full bg-rose-500 transition-all duration-300"
+                  className="h-full bg-[#DC2626] transition-all duration-300"
                   style={{ width: `${expBarPct}%` }}
                 />
                 <div
-                  className="h-full bg-emerald-500 transition-all duration-300"
+                  className="h-full bg-[#16A34A] transition-all duration-300"
                   style={{ width: `${sipBarPct}%` }}
                 />
                 <div
-                  className="h-full bg-amber-400 transition-all duration-300"
+                  className="h-full bg-[#FFF475] transition-all duration-300"
                   style={{ width: `${surplusBarPct}%` }}
                 />
               </div>
             </div>
           </div>
 
-          {/* Pure SVG Projection Chart */}
-          <div className="rounded-2xl bg-[#111827] border border-slate-800/90 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div>
-                <h3 className="text-base font-semibold text-slate-100 flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-emerald-400" />
-                  Wealth Corpus Projection ({years} Years)
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Comparing {stepUpPct}% annual step-up ({formatCompactINR(finalCorpus)}) vs flat 0% step-up ({formatCompactINR(finalBase.corpus)})
-                </p>
-              </div>
+          <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-6">
+            <div className="mb-3">
+              <h3 className="text-base font-bold text-[#111111] flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-[#16A34A]" />
+                Wealth Corpus Projection ({years} Years)
+              </h3>
+              <p className="text-xs text-[#6B7280] mt-0.5">
+                {stepUpPct}% annual step-up ({formatCompactINR(finalCorpus)}) vs flat 0% step-up ({formatCompactINR(finalBase.corpus)})
+              </p>
             </div>
             <ProjectionAreaChart
               baselinePoints={baselinePoints}
@@ -739,24 +699,24 @@ export default function SimulatorPage() {
       </div>
 
       {/* Quick EMI Impact Checker */}
-      <div className="rounded-2xl bg-[#111827] border border-slate-800/90 p-5 space-y-4">
+      <div className="rounded-3xl bg-white border border-[#E8EFE8] shadow-soft p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
+            <div className="p-2.5 rounded-2xl bg-[#FFF475] text-[#111111]">
               <Calculator className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-slate-100">Quick EMI Impact Checker</h3>
-              <p className="text-xs text-slate-400">
-                Check whether a new loan EMI fits inside your post-expense, post-SIP surplus
+              <h3 className="text-base font-bold text-[#111111]">Quick EMI Impact Checker</h3>
+              <p className="text-xs text-[#6B7280]">
+                Check if a new loan EMI fits inside your monthly surplus
               </p>
             </div>
           </div>
           <span
-            className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+            className={`px-3.5 py-1 rounded-full text-xs font-bold border ${
               postEmiSurplus >= 0
-                ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                ? 'bg-[#ECFDF3] text-[#16A34A] border-[#D1FADF]'
+                : 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]'
             }`}
           >
             {postEmiSurplus >= 0
@@ -769,8 +729,8 @@ export default function SimulatorPage() {
           <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <div className="flex justify-between text-xs mb-1.5">
-                <span className="text-slate-300">Loan Amount</span>
-                <span className="text-slate-100 font-semibold">{formatCompactINR(loanAmount)}</span>
+                <span className="text-[#6B7280] font-medium">Loan Amount</span>
+                <span className="text-[#111111] font-bold">{formatCompactINR(loanAmount)}</span>
               </div>
               <input
                 type="range"
@@ -785,8 +745,8 @@ export default function SimulatorPage() {
 
             <div>
               <div className="flex justify-between text-xs mb-1.5">
-                <span className="text-slate-300">Interest Rate</span>
-                <span className="text-amber-400 font-semibold">{loanRatePct.toFixed(1)}%</span>
+                <span className="text-[#6B7280] font-medium">Interest Rate</span>
+                <span className="text-[#111111] font-bold">{loanRatePct.toFixed(1)}%</span>
               </div>
               <input
                 type="range"
@@ -801,8 +761,8 @@ export default function SimulatorPage() {
 
             <div>
               <div className="flex justify-between text-xs mb-1.5">
-                <span className="text-slate-300">Tenure</span>
-                <span className="text-slate-100 font-semibold">{loanTenureYears} Yrs</span>
+                <span className="text-[#6B7280] font-medium">Tenure</span>
+                <span className="text-[#111111] font-bold">{loanTenureYears} Yrs</span>
               </div>
               <input
                 type="range"
@@ -817,21 +777,21 @@ export default function SimulatorPage() {
           </div>
 
           <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="rounded-xl bg-[#0B0F19] border border-slate-800 p-3">
-              <p className="text-[11px] text-slate-400">Monthly EMI</p>
-              <p className="text-base font-bold text-amber-400 mt-0.5">{formatINR(emiResult.emi)}</p>
+            <div className="rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] p-3.5">
+              <p className="text-[11px] text-[#6B7280] font-medium">Monthly EMI</p>
+              <p className="text-base font-extrabold text-[#111111] mt-0.5">{formatINR(emiResult.emi)}</p>
             </div>
-            <div className="rounded-xl bg-[#0B0F19] border border-slate-800 p-3">
-              <p className="text-[11px] text-slate-400">Total Interest</p>
-              <p className="text-base font-bold text-rose-400 mt-0.5">
+            <div className="rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] p-3.5">
+              <p className="text-[11px] text-[#6B7280] font-medium">Total Interest</p>
+              <p className="text-base font-extrabold text-[#DC2626] mt-0.5">
                 {formatCompactINR(emiResult.totalInterest)}
               </p>
             </div>
-            <div className="rounded-xl bg-[#0B0F19] border border-slate-800 p-3">
-              <p className="text-[11px] text-slate-400">Surplus After EMI</p>
+            <div className="rounded-2xl bg-[#F2F9F1] border border-[#E8EFE8] p-3.5">
+              <p className="text-[11px] text-[#6B7280] font-medium">Surplus After EMI</p>
               <p
-                className={`text-base font-bold mt-0.5 ${
-                  postEmiSurplus >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                className={`text-base font-extrabold mt-0.5 ${
+                  postEmiSurplus >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
                 }`}
               >
                 {formatINR(postEmiSurplus, { showSign: true })}
@@ -840,10 +800,10 @@ export default function SimulatorPage() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-emerald-500/5 border border-emerald-500/20 p-3.5 flex items-start gap-2.5 text-xs text-slate-300">
-          <Sparkles className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+        <div className="rounded-2xl bg-[#FFF475]/45 border border-[#F3E24E] p-3.5 flex items-start gap-2.5 text-xs text-[#111111]">
+          <Sparkles className="w-4 h-4 shrink-0 mt-0.5" />
           <span>
-            With your current custom expenses ({formatINR(totalExpenses)}) and SIP ({formatINR(monthlySIP)}),
+            With your custom expenses ({formatINR(totalExpenses)}) and SIP ({formatINR(monthlySIP)}),
             a {formatCompactINR(loanAmount)} loan adds {formatINR(emiResult.emi)}/mo EMI.
           </span>
         </div>

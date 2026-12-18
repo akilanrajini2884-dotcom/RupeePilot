@@ -30,8 +30,8 @@ function sanitizeTransaction(raw) {
   const type = raw.type
     ? String(raw.type).toLowerCase()
     : rawAmount >= 0
-    ? 'income'
-    : 'expense';
+      ? 'income'
+      : 'expense';
 
   const signedAmount =
     type === 'expense' ? -Math.abs(rawAmount) : Math.abs(rawAmount);
@@ -54,8 +54,8 @@ app.get('/api/health', (_req, res) => {
     port: PORT,
     geminiConfigured: Boolean(
       process.env.GEMINI_API_KEY &&
-        process.env.GEMINI_API_KEY.trim() !== '' &&
-        process.env.GEMINI_API_KEY !== 'your_gemini_api_key_here'
+      process.env.GEMINI_API_KEY.trim() !== '' &&
+      process.env.GEMINI_API_KEY !== 'your_gemini_api_key_here'
     ),
   });
 });

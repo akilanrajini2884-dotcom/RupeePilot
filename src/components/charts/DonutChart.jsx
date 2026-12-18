@@ -5,13 +5,12 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
   const [activeIdx, setActiveIdx] = useState(null);
 
   const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
-  const size = 196;
+  const size = 186;
   const strokeWidth = 22;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
 
   let cumulativeOffset = 0;
-
   const activeItem = activeIdx !== null ? items[activeIdx] : null;
 
   return (
@@ -23,7 +22,7 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#1F2937"
+            stroke="#F2F9F1"
             strokeWidth={strokeWidth}
           />
           {items.map((item, idx) => {
@@ -47,7 +46,7 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
                 strokeDasharray={`${Math.max(0, dashLength - 2)} ${circumference}`}
                 strokeDashoffset={dashOffset}
                 strokeLinecap="butt"
-                opacity={dimmed ? 0.4 : 1}
+                opacity={dimmed ? 0.35 : 1}
                 onMouseEnter={() => setActiveIdx(idx)}
                 onMouseLeave={() => setActiveIdx(null)}
                 className="cursor-pointer transition-all duration-150"
@@ -56,24 +55,22 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
           })}
         </svg>
 
-        {/* Center text */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
-          <span className="text-[11px] uppercase tracking-wider text-slate-400 truncate max-w-[115px]">
+          <span className="text-[11px] uppercase tracking-wider text-[#6B7280] truncate max-w-[110px]">
             {activeItem ? activeItem.name : centerLabel}
           </span>
-          <span className="text-lg font-bold text-slate-50 mt-0.5">
+          <span className="text-lg font-bold text-[#111111] mt-0.5">
             {formatCompactINR(activeItem ? activeItem.value : total)}
           </span>
-          <span className="text-[11px] text-emerald-400 font-medium">
+          <span className="text-[11px] text-[#16A34A] font-semibold">
             {activeItem
               ? `${((activeItem.value / total) * 100).toFixed(1)}%`
-              : `${items.length} buckets`}
+              : `${items.length} categories`}
           </span>
         </div>
       </div>
 
-      {/* Legend */}
-      <div className="flex-1 w-full space-y-2.5">
+      <div className="flex-1 w-full space-y-2">
         {items.map((item, idx) => {
           const pct = ((item.value / total) * 100).toFixed(1);
           const isActive = activeIdx === idx;
@@ -82,8 +79,8 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
               key={item.id || item.name}
               onMouseEnter={() => setActiveIdx(idx)}
               onMouseLeave={() => setActiveIdx(null)}
-              className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors ${
-                isActive ? 'bg-slate-800/80' : 'hover:bg-slate-800/40'
+              className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-2xl cursor-pointer transition-colors ${
+                isActive ? 'bg-[#F2F9F1]' : 'hover:bg-[#F2F9F1]/70'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -91,16 +88,11 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
                   className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: item.color }}
                 />
-                <div className="min-w-0">
-                  <p className="text-xs font-medium text-slate-200 truncate">{item.name}</p>
-                  {item.returnPct && (
-                    <p className="text-[10px] text-slate-400">{item.returnPct}</p>
-                  )}
-                </div>
+                <p className="text-xs font-medium text-[#111111] truncate">{item.name}</p>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-xs font-semibold text-slate-100">{formatINR(item.value)}</p>
-                <p className="text-[10px] text-slate-400">{pct}%</p>
+                <p className="text-xs font-bold text-[#111111]">{formatINR(item.value)}</p>
+                <p className="text-[10px] text-[#6B7280]">{pct}%</p>
               </div>
             </div>
           );
