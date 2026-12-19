@@ -52,17 +52,9 @@ function sanitizeTransaction(raw) {
   };
 }
 
-// Health check
+// Lightweight keep-alive health check
 app.get('/api/health', (_req, res) => {
-  res.json({
-    status: 'ok',
-    port: PORT,
-    geminiConfigured: Boolean(
-      process.env.GEMINI_API_KEY &&
-      process.env.GEMINI_API_KEY.trim() !== '' &&
-      process.env.GEMINI_API_KEY !== 'your_gemini_api_key_here'
-    ),
-  });
+  res.status(200).json({ status: 'ok' });
 });
 
 // Transactions

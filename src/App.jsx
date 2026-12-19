@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Menu, RefreshCw, Sparkles, IndianRupee, Search } from 'lucide-react';
 import Sidebar, { NAV_ITEMS } from './components/Sidebar';
 import MobileBottomNav from './components/MobileBottomNav';
@@ -17,24 +17,47 @@ import {
   deleteGoal,
   getBudget,
   updateBudget,
+  loadCachedState,
+  saveCachedState,
 } from './api/client';
 
 export default function App() {
+  const initialCache = useMemo(() => loadCachedState(), []);
+  const hasCachedData = Boolean(
+    initialCache &&
+      (initialCache.transactions.length > 0 ||
+        initialCache.goals.length > 0 ||
+        Object.keys(initialCache.budget || {}).length > 0)
+  );
+
   const [activePage, setActivePage] = useState('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [quickAddRequest, setQuickAddRequest] = useState(null);
   const [headerSearch, setHeaderSearch] = useState('');
   const [expenseSearchPrefill, setExpenseSearchPrefill] = useState('');
 
-  const [transactions, setTransactions] = useState([]);
-  const [goals, setGoals] = useState([]);
-  const [budget, setBudget] = useState({});
-  const [loading, setLoading] = useState(true);
+  const [transactions, setTransactions] = useState(() => initialCache?.transactions || []);
+  const [goals, setGoals] = useState(() => initialCache?.goals || []);
+  const [budget, setBudget] = useState(() => initialCache?.budget || {});
+  const [loading, setLoading] = useState(!hasCachedData);
+  const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState(null);
+  const retryTimerRef = useRef(null);
+  const hasRetriedRef = useRef(false);
 
-  const fetchAllData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  // Keep localStorage synced whenever local state updates
+  useEffect(() => {
+    if (transactions.length > 0 || goals.length > 0 || Object.keys(budget).length > 0) {
+      saveCachedState({ transactions, goals, budget });
+    }
+  }, [transactions, goals, budget]);
+
+  const fetchAllData = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
+    setSyncing(true);
 
     const [txRes, goalsRes, budgetRes] = await Promise.allSettled([
       getTransactions(),
@@ -43,34 +66,55 @@ export default function App() {
     ]);
 
     let firstError = null;
+    let anySuccess = false;
 
     if (txRes.status === 'fulfilled') {
       setTransactions(txRes.value);
+      anySuccess = true;
     } else {
       firstError = txRes.reason;
     }
 
     if (goalsRes.status === 'fulfilled') {
       setGoals(goalsRes.value);
+      anySuccess = true;
     } else if (!firstError) {
       firstError = goalsRes.reason;
     }
 
     if (budgetRes.status === 'fulfilled') {
       setBudget(budgetRes.value || {});
+      anySuccess = true;
     } else if (!firstError) {
       firstError = budgetRes.reason;
     }
 
-    if (firstError) {
-      setError(firstError);
+    if (anySuccess) {
+      setError(null);
+    } else if (firstError) {
+      // During silent cold-start refresh with cached UI visible, retry once after 4s before showing error
+      if (silent && !hasRetriedRef.current) {
+        hasRetriedRef.current = true;
+        retryTimerRef.current = setTimeout(() => {
+          fetchAllData({ silent: true });
+        }, 4000);
+      } else if (!silent) {
+        setError(firstError);
+      }
     }
+
     setLoading(false);
+    setSyncing(false);
   }, []);
 
   useEffect(() => {
-    fetchAllData();
-  }, [fetchAllData]);
+    fetchAllData({ silent: hasCachedData });
+    return () => {
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+      }
+    };
+  }, [fetchAllData, hasCachedData]);
 
   const handleAddTransaction = async (data) => {
     const created = await addTransaction(data);
@@ -168,13 +212,13 @@ export default function App() {
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={fetchAllData}
-                  disabled={loading}
+                  onClick={() => fetchAllData({ silent: false })}
+                  disabled={syncing}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold text-white disabled:opacity-50 transition-colors"
                   title="Refresh data from backend"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                  <span className="hidden sm:inline">{loading ? 'Syncing...' : 'Sync'}</span>
+                  <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
+                  <span className="hidden sm:inline">{syncing ? 'Syncing...' : 'Sync'}</span>
                 </button>
                 <button
                   type="button"
@@ -218,7 +262,7 @@ export default function App() {
               budget={budget}
               loading={loading}
               error={error}
-              onRetry={fetchAllData}
+              onRetry={() => fetchAllData({ silent: false })}
               onUpdateBudget={handleUpdateBudget}
               onNavigate={setActivePage}
               onQuickAddTransaction={handleQuickAddTransaction}
@@ -229,7 +273,7 @@ export default function App() {
               transactions={transactions}
               loading={loading}
               error={error}
-              onRetry={fetchAllData}
+              onRetry={() => fetchAllData({ silent: false })}
               onAddTransaction={handleAddTransaction}
               onDeleteTransaction={handleDeleteTransaction}
               onBulkAddTransactions={handleBulkAddTransactions}
@@ -250,7 +294,7 @@ export default function App() {
               goals={goals}
               loading={loading}
               error={error}
-              onRetry={fetchAllData}
+              onRetry={() => fetchAllData({ silent: false })}
               onAddGoal={handleAddGoal}
               onDeleteGoal={handleDeleteGoal}
             />

@@ -2,6 +2,41 @@ const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV ? '/api' : 'https://rupeepilot.onrender.com/api');
 
+const CACHE_KEY = 'rupeepilot_dashboard_cache_v1';
+
+export function loadCachedState() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+      goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+      budget: parsed.budget && typeof parsed.budget === 'object' ? parsed.budget : {},
+      updatedAt: parsed.updatedAt || null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveCachedState(next) {
+  try {
+    localStorage.setItem(
+      CACHE_KEY,
+      JSON.stringify({
+        transactions: next.transactions || [],
+        goals: next.goals || [],
+        budget: next.budget || {},
+        updatedAt: Date.now(),
+      })
+    );
+  } catch {
+    // Ignore storage quota or private mode errors
+  }
+}
+
 export class ApiError extends Error {
   constructor(message, { status = 0, isOffline = false, details = null } = {}) {
     super(message);
