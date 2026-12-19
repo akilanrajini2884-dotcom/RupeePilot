@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Menu, RefreshCw, Sparkles, IndianRupee, Search } from 'lucide-react';
 import Sidebar, { NAV_ITEMS } from './components/Sidebar';
 import MobileBottomNav from './components/MobileBottomNav';
+import FloatingBuddyChat from './components/FloatingBuddyChat';
 import DashboardPage from './pages/DashboardPage';
 import ExpensesPage from './pages/ExpensesPage';
 import SimulatorPage from './pages/SimulatorPage';
@@ -304,6 +305,9 @@ export default function App() {
 
       {/* Mobile Bottom Navigation */}
       <MobileBottomNav activePage={activePage} onSelectPage={setActivePage} />
+
+      {/* Global Floating Buddy AI Chat */}
+      <FloatingBuddyChat />
     </div>
   );
 }
