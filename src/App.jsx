@@ -171,7 +171,7 @@ export default function App() {
   const currentNav = NAV_ITEMS.find((item) => item.id === activePage);
 
   return (
-    <div className="min-h-screen flex bg-[#F4F7FC] text-[#0F172A]">
+    <div className="min-h-screen flex bg-[#F8F9FA] text-[#111827]">
       <Sidebar
         activePage={activePage}
         onSelectPage={setActivePage}
@@ -182,9 +182,10 @@ export default function App() {
       />
 
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Bold Royal-Blue Header with Subtle Curved Bottom Edge */}
-        <header className="relative bg-gradient-to-r from-[#0A4BFF] to-[#1E60FF] text-white rounded-b-[28px] shadow-pill px-4 sm:px-6 pt-4 pb-6">
-          <div className="max-w-[1440px] mx-auto space-y-3.5">
+        {/* Bold Crimson-Red Header with Angled/Curved Bottom Accent */}
+        <header className="relative bg-gradient-to-r from-[#E11D2E] to-[#C81E2B] text-white rounded-b-[28px] shadow-pill px-4 sm:px-6 pt-4 pb-6 overflow-hidden">
+          <div className="pointer-events-none absolute -right-12 -bottom-12 w-56 h-28 bg-white/10 -rotate-6 rounded-3xl" />
+          <div className="relative max-w-[1440px] mx-auto space-y-3.5">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
                 <button
@@ -196,7 +197,7 @@ export default function App() {
                   <Menu className="w-5 h-5" />
                 </button>
 
-                <div className="w-10 h-10 rounded-2xl bg-white text-[#0A4BFF] flex items-center justify-center font-bold shrink-0 shadow-sm">
+                <div className="w-10 h-10 rounded-2xl bg-white text-[#E11D2E] flex items-center justify-center font-bold shrink-0 shadow-sm">
                   <IndianRupee className="w-5 h-5 stroke-[2.5]" />
                 </div>
 
@@ -204,7 +205,7 @@ export default function App() {
                   <h2 className="text-lg sm:text-xl font-extrabold text-white truncate">
                     {activePage === 'dashboard' ? 'Hi, Buddy!' : currentNav?.label || 'Dashboard'}
                   </h2>
-                  <p className="text-xs text-white/80 font-medium truncate">
+                  <p className="text-xs text-white/85 font-medium truncate">
                     RupeePilot · Personal Finance Planning Agent (INR)
                   </p>
                 </div>
@@ -224,9 +225,9 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActivePage('chat')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#EFF6FF] text-xs font-bold text-[#0A4BFF] shadow-sm transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#FEF2F2] text-xs font-bold text-[#E11D2E] shadow-sm transition-colors"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#22C55E]" />
                   <span className="hidden sm:inline">AI Agent</span>
                 </button>
               </div>
@@ -235,17 +236,17 @@ export default function App() {
             {/* Clean White Pill Search Bar */}
             <form onSubmit={handleHeaderSearchSubmit} className="max-w-xl">
               <div className="relative">
-                <Search className="w-4 h-4 text-[#64748B] absolute left-4 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#6B7280] absolute left-4 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={headerSearch}
                   onChange={(e) => setHeaderSearch(e.target.value)}
                   placeholder="Search Swiggy, Rent, SIPs, or UPI transactions..."
-                  className="w-full rounded-full bg-white pl-10 pr-24 py-2.5 text-xs font-medium text-[#0F172A] placeholder:text-[#64748B] shadow-sm focus:outline-none focus:ring-2 focus:ring-white/60"
+                  className="w-full rounded-full bg-white pl-10 pr-24 py-2.5 text-xs font-medium text-[#111827] placeholder:text-[#6B7280] shadow-sm focus:outline-none focus:ring-2 focus:ring-white/60"
                 />
                 <button
                   type="submit"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3.5 py-1.5 rounded-full bg-[#0A4BFF] hover:bg-[#003BE0] text-[11px] font-semibold text-white transition-colors"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3.5 py-1.5 rounded-full bg-[#E11D2E] hover:bg-[#C81E2B] text-[11px] font-semibold text-white transition-colors"
                 >
                   Search
                 </button>

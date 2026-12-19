@@ -35,22 +35,22 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-[#E5EBF5] transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-[#ECEEF2] transition-transform duration-200 lg:static lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         style={{ width: '264px' }}
       >
         {/* Brand */}
-        <div className="flex items-center justify-between px-5 py-5 border-b border-[#E5EBF5]">
+        <div className="flex items-center justify-between px-5 py-5 border-b border-[#ECEEF2]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0A4BFF] to-[#1E60FF] flex items-center justify-center text-white shadow-soft">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#E11D2E] to-[#C81E2B] flex items-center justify-center text-white shadow-pill">
               <IndianRupee className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
-              <h1 className="text-base font-extrabold tracking-tight text-[#0F172A] leading-none">
+              <h1 className="text-base font-extrabold tracking-tight text-[#111827] leading-none">
                 RupeePilot
               </h1>
-              <p className="text-[11px] text-[#64748B] mt-1 font-medium">
+              <p className="text-[11px] text-[#6B7280] mt-1 font-medium">
                 AI Wealth &amp; UPI Agent
               </p>
             </div>
@@ -58,7 +58,7 @@ export default function Sidebar({
           <button
             type="button"
             onClick={onCloseMobile}
-            className="lg:hidden p-1.5 rounded-full text-[#64748B] hover:text-[#0F172A] hover:bg-[#F4F7FC]"
+            className="lg:hidden p-1.5 rounded-full text-[#6B7280] hover:text-[#111827] hover:bg-[#F8F9FA]"
             aria-label="Close navigation"
           >
             <X className="w-5 h-5" />
@@ -67,7 +67,7 @@ export default function Sidebar({
 
         {/* Nav Links */}
         <nav className="flex-1 px-3.5 py-5 space-y-1.5 overflow-y-auto">
-          <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+          <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
             Workspace
           </p>
           {NAV_ITEMS.map((item) => {
@@ -90,12 +90,12 @@ export default function Sidebar({
                 }}
                 className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all ${
                   isActive
-                    ? 'bg-[#0A4BFF] text-white shadow-pill'
-                    : 'text-[#64748B] hover:text-[#0A4BFF] hover:bg-[#EFF6FF]'
+                    ? 'bg-[#E11D2E] text-white shadow-pill'
+                    : 'text-[#6B7280] hover:text-[#E11D2E] hover:bg-[#FEF2F2]'
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#64748B]'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#6B7280]'}`} />
                   {item.label}
                 </span>
                 {countBadge && (
@@ -103,7 +103,7 @@ export default function Sidebar({
                     className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                       isActive
                         ? 'bg-white/20 text-white'
-                        : 'bg-[#F4F7FC] text-[#0F172A] border border-[#E5EBF5]'
+                        : 'bg-[#F8F9FA] text-[#111827] border border-[#ECEEF2]'
                     }`}
                   >
                     {countBadge}

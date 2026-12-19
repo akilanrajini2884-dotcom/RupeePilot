@@ -2,9 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { formatCompactINR, formatINR } from '../../utils/formatINR';
 
 /**
- * Dotted vertical bar-dot matrix chart in the royal-blue palette.
- * Regular columns use cool slate dots (#94A3B8), while the active/peak column
- * glows in royal blue (#0A4BFF) with a soft #DBEAFE ring and floating tooltip card.
+ * Dotted vertical bar-dot matrix chart in the crimson-red & soft-rose palette.
+ * Regular columns use muted grey dots (#9CA3AF), while the active/peak column
+ * glows in crimson red (#E11D2E) with a #FEE2E2 ring and floating tooltip card.
  */
 export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
   const peakIndex = useMemo(() => {
@@ -22,7 +22,7 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
 
   if (!items || items.length === 0) {
     return (
-      <div className="h-[220px] flex items-center justify-center rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] text-xs text-[#64748B]">
+      <div className="h-[220px] flex items-center justify-center rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] text-xs text-[#6B7280]">
         Add expenses to view your spending trend.
       </div>
     );
@@ -101,8 +101,8 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
                       cx={cx}
                       cy={cy}
                       r={dotRadius + 2.5}
-                      fill="#DBEAFE"
-                      stroke="#0A4BFF"
+                      fill="#FEE2E2"
+                      stroke="#E11D2E"
                       strokeWidth="2.8"
                     />
                   );
@@ -114,8 +114,8 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
                     cx={cx}
                     cy={cy}
                     r={dotRadius}
-                    fill={isActive ? '#0A4BFF' : '#94A3B8'}
-                    opacity={isActive ? 1 : 0.55}
+                    fill={isActive ? '#E11D2E' : '#9CA3AF'}
+                    opacity={isActive ? 1 : 0.5}
                   />
                 );
               })}
@@ -125,7 +125,7 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
                 y={height - 6}
                 textAnchor="middle"
                 className={`text-[10px] ${
-                  isActive ? 'fill-[#0A4BFF] font-bold' : 'fill-[#64748B] font-medium'
+                  isActive ? 'fill-[#E11D2E] font-bold' : 'fill-[#6B7280] font-medium'
                 }`}
               >
                 {item.shortLabel || item.label}
@@ -134,7 +134,7 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
           );
         })}
 
-        {/* Floating Royal-Blue Tooltip Card */}
+        {/* Floating Crimson-Red Tooltip Card */}
         {activeItem && (
           <g transform={`translate(${tooltipX}, ${tooltipY})`} className="pointer-events-none">
             <rect
@@ -143,7 +143,7 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
               width={tooltipW}
               height={tooltipH}
               rx="12"
-              fill="#0A4BFF"
+              fill="#E11D2E"
             />
             <text
               x="12"
@@ -157,7 +157,7 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
             <text
               x="12"
               y="34"
-              className="fill-[#DBEAFE] text-[10px] font-medium"
+              className="fill-[#FEE2E2] text-[10px] font-medium"
             >
               {activeItem.label} · {valueLabel}
             </text>

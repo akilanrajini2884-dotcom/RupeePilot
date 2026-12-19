@@ -6,7 +6,7 @@ export default function CashflowBarChart({ data }) {
 
   if (!data || data.length === 0) {
     return (
-      <div className="h-[220px] flex items-center justify-center rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] text-xs text-[#64748B]">
+      <div className="h-[220px] flex items-center justify-center rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] text-xs text-[#6B7280]">
         No monthly transactions yet. Add income or expenses to view the Income vs Expense chart.
       </div>
     );
@@ -34,24 +34,24 @@ export default function CashflowBarChart({ data }) {
   return (
     <div className="relative w-full">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-4 text-xs text-[#64748B] font-medium">
+        <div className="flex items-center gap-4 text-xs text-[#6B7280] font-medium">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#0A4BFF]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E]" />
             Income
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#93C5FD]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#E11D2E]" />
             Expenses
           </span>
         </div>
 
         {hoveredIdx !== null && data[hoveredIdx] && (
-          <div className="text-xs bg-[#EFF6FF] border border-[#DBEAFE] rounded-full px-3 py-1 flex items-center gap-3 shadow-sm">
-            <span className="font-bold text-[#0F172A]">{data[hoveredIdx].month}:</span>
+          <div className="text-xs bg-[#FEF2F2] border border-[#FECACA] rounded-full px-3 py-1 flex items-center gap-3 shadow-sm">
+            <span className="font-bold text-[#111827]">{data[hoveredIdx].month}:</span>
             <span className="text-[#16A34A] font-semibold">
               In {formatINR(data[hoveredIdx].income)}
             </span>
-            <span className="text-[#DC2626] font-semibold">
+            <span className="text-[#E11D2E] font-semibold">
               Out {formatINR(data[hoveredIdx].expenses)}
             </span>
           </div>
@@ -73,14 +73,14 @@ export default function CashflowBarChart({ data }) {
                 x2={width - pad.right}
                 y1={y}
                 y2={y}
-                stroke="#E5EBF5"
+                stroke="#ECEEF2"
                 strokeDasharray={idx === 0 ? undefined : '4 4'}
               />
               <text
                 x={pad.left - 8}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-[#64748B] text-[11px]"
+                className="fill-[#6B7280] text-[11px]"
               >
                 {tick === 0 ? '₹0' : formatCompactINR(tick, { decimals: 1 })}
               </text>
@@ -95,8 +95,8 @@ export default function CashflowBarChart({ data }) {
           const isHovered = hoveredIdx === idx;
 
           const bars = [
-            { val: item.income, color: '#0A4BFF', x: startX },
-            { val: item.expenses, color: '#93C5FD', x: startX + barWidth + gap },
+            { val: item.income, color: '#22C55E', x: startX },
+            { val: item.expenses, color: '#E11D2E', x: startX + barWidth + gap },
           ];
 
           return (
@@ -112,7 +112,7 @@ export default function CashflowBarChart({ data }) {
                 width={groupWidth - 8}
                 height={plotH}
                 rx={10}
-                fill={isHovered ? '#EFF6FF' : 'transparent'}
+                fill={isHovered ? '#FEF2F2' : 'transparent'}
               />
 
               {bars.map((b, bIdx) => {
@@ -138,7 +138,7 @@ export default function CashflowBarChart({ data }) {
                 y={height - 8}
                 textAnchor="middle"
                 className={`text-[11px] font-medium ${
-                  isHovered ? 'fill-[#0A4BFF] font-bold' : 'fill-[#64748B]'
+                  isHovered ? 'fill-[#E11D2E] font-bold' : 'fill-[#6B7280]'
                 }`}
               >
                 {item.month}
