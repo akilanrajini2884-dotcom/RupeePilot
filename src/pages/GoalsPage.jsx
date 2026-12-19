@@ -104,28 +104,28 @@ export default function GoalsPage({
       <ErrorBanner error={error} onRetry={onRetry} />
 
       {/* Header Summary */}
-      <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-2xl bg-white border border-[#ECEEF2] shadow-soft p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-extrabold text-[#0F172A] flex items-center gap-2">
-            <span className="p-2 rounded-2xl bg-[#EFF6FF] text-[#0A4BFF]">
+          <h2 className="text-lg font-extrabold text-[#111827] flex items-center gap-2">
+            <span className="p-2 rounded-2xl bg-[#FEF2F2] text-[#E11D2E]">
               <Target className="w-4 h-4" />
             </span>
             Financial Goals &amp; Milestones
           </h2>
-          <p className="text-xs text-[#64748B] mt-1">
+          <p className="text-xs text-[#6B7280] mt-1">
             Saved{' '}
             <span className="text-[#16A34A] font-bold">
               {formatCompactINR(totalGoalSaved)}
             </span>{' '}
             across {goals.length} goals (Target {formatCompactINR(totalGoalTarget)} · Monthly{' '}
-            <span className="text-[#0F172A] font-semibold">{formatINR(totalMonthlySIP)}</span>)
+            <span className="text-[#111827] font-semibold">{formatINR(totalMonthlySIP)}</span>)
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setShowForm((prev) => !prev)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0A4BFF] hover:bg-[#003BE0] text-white font-semibold text-xs transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#E11D2E] hover:bg-[#C81E2B] text-white font-semibold text-xs transition-colors"
         >
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           {showForm ? 'Cancel' : 'Add Goal'}
@@ -133,7 +133,7 @@ export default function GoalsPage({
       </div>
 
       {actionError && (
-        <div className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs text-[#DC2626] font-medium">
+        <div className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs text-[#E11D2E] font-medium">
           {actionError}
         </div>
       )}
@@ -142,25 +142,25 @@ export default function GoalsPage({
       {showForm && (
         <form
           onSubmit={handleCreateGoal}
-          className="rounded-3xl bg-white border border-[#DBEAFE] shadow-soft p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3"
+          className="rounded-2xl bg-white border border-[#FECACA] shadow-soft p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3"
         >
           <div className="lg:col-span-2">
-            <label className="block text-[11px] font-semibold text-[#64748B] mb-1">Goal Name</label>
+            <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Goal Name</label>
             <input
               type="text"
               required
               placeholder="e.g., Emergency Fund, Home Downpayment"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="w-full rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] px-3.5 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#0A4BFF]"
+              className="w-full rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] px-3.5 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#E11D2E]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-[#64748B] mb-1">Category</label>
+            <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Category</label>
             <select
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className="w-full rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] px-3 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#0A4BFF]"
+              className="w-full rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] px-3 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#E11D2E]"
             >
               <option value="Safety Net">Safety Net</option>
               <option value="Real Estate">Real Estate</option>
@@ -171,7 +171,7 @@ export default function GoalsPage({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-[#64748B] mb-1">Target (₹)</label>
+            <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Target (₹)</label>
             <input
               type="number"
               required
@@ -179,56 +179,56 @@ export default function GoalsPage({
               placeholder="500000"
               value={form.targetAmount}
               onChange={(e) => setForm({ ...form, targetAmount: e.target.value })}
-              className="w-full rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] px-3.5 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#0A4BFF]"
+              className="w-full rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] px-3.5 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#E11D2E]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-[#64748B] mb-1">Saved (₹)</label>
+            <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Saved (₹)</label>
             <input
               type="number"
               min="0"
               placeholder="100000"
               value={form.currentAmount}
               onChange={(e) => setForm({ ...form, currentAmount: e.target.value })}
-              className="w-full rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] px-3.5 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#0A4BFF]"
+              className="w-full rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] px-3.5 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#E11D2E]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-[#64748B] mb-1">Monthly SIP (₹)</label>
+            <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Monthly SIP (₹)</label>
             <input
               type="number"
               min="0"
               placeholder="15000"
               value={form.monthlyContribution}
               onChange={(e) => setForm({ ...form, monthlyContribution: e.target.value })}
-              className="w-full rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] px-3.5 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#0A4BFF]"
+              className="w-full rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] px-3.5 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#E11D2E]"
             />
           </div>
           <div className="lg:col-span-2">
-            <label className="block text-[11px] font-semibold text-[#64748B] mb-1">Target Date</label>
+            <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Target Date</label>
             <input
               type="text"
               placeholder="Dec 2028"
               value={form.targetDate}
               onChange={(e) => setForm({ ...form, targetDate: e.target.value })}
-              className="w-full rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] px-3.5 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#0A4BFF]"
+              className="w-full rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] px-3.5 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#E11D2E]"
             />
           </div>
           <div className="lg:col-span-3">
-            <label className="block text-[11px] font-semibold text-[#64748B] mb-1">Instrument</label>
+            <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Instrument</label>
             <input
               type="text"
               placeholder="e.g., Liquid Fund / Nifty 50 Index"
               value={form.instrument}
               onChange={(e) => setForm({ ...form, instrument: e.target.value })}
-              className="w-full rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] px-3.5 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#0A4BFF]"
+              className="w-full rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] px-3.5 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#E11D2E]"
             />
           </div>
           <div className="flex items-end">
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0A4BFF] hover:bg-[#003BE0] disabled:opacity-50 text-white font-semibold text-xs py-2.5 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#22C55E] hover:bg-[#16A34A] disabled:opacity-50 text-white font-semibold text-xs py-2.5 transition-colors"
             >
               {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {submitting ? 'Saving...' : 'Save Goal'}
@@ -239,8 +239,8 @@ export default function GoalsPage({
 
       {/* Goals Grid */}
       {goals.length === 0 ? (
-        <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-10 text-center text-xs text-[#64748B]">
-          No goals found in the database. Click <span className="text-[#0A4BFF] font-bold">Add Goal</span> to create your first milestone.
+        <div className="rounded-2xl bg-white border border-[#ECEEF2] shadow-soft p-10 text-center text-xs text-[#6B7280]">
+          No goals found in the database. Click <span className="text-[#E11D2E] font-bold">Add Goal</span> to create your first milestone.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -256,13 +256,13 @@ export default function GoalsPage({
             return (
               <div
                 key={goal.id}
-                className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-6 flex flex-col justify-between gap-4 hover:-translate-y-0.5 transition-all"
+                className="rounded-2xl bg-white border border-[#ECEEF2] shadow-soft p-6 flex flex-col justify-between gap-4 hover:-translate-y-0.5 transition-all"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full bg-[#F4F7FC] text-[#0F172A] border border-[#E5EBF5]">
+                        <span className="text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full bg-[#F8F9FA] text-[#111827] border border-[#ECEEF2]">
                           {goal.category}
                         </span>
                         <span
@@ -270,7 +270,7 @@ export default function GoalsPage({
                             isCompleted
                               ? 'bg-[#ECFDF3] text-[#16A34A]'
                               : isBehind
-                              ? 'bg-[#EFF6FF] text-[#0A4BFF]'
+                              ? 'bg-[#FEF2F2] text-[#E11D2E]'
                               : 'bg-[#ECFDF3] text-[#16A34A]'
                           }`}
                         >
@@ -282,17 +282,17 @@ export default function GoalsPage({
                           {isCompleted ? 'Completed' : isBehind ? 'Building' : 'On Track'}
                         </span>
                       </div>
-                      <h3 className="text-base font-extrabold text-[#0F172A] mt-2">{goal.title}</h3>
-                      <p className="text-xs text-[#64748B] mt-0.5">{goal.instrument}</p>
+                      <h3 className="text-base font-extrabold text-[#111827] mt-2">{goal.title}</h3>
+                      <p className="text-xs text-[#6B7280] mt-0.5">{goal.instrument}</p>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-lg font-extrabold text-[#0A4BFF]">{pct}%</span>
+                      <span className="text-lg font-extrabold text-[#E11D2E]">{pct}%</span>
                       <button
                         type="button"
                         disabled={isDeleting}
                         onClick={() => handleDelete(goal.id)}
-                        className="p-2 rounded-full text-[#64748B] hover:text-[#DC2626] hover:bg-[#FEF2F2] disabled:opacity-40 transition-colors"
+                        className="p-2 rounded-full text-[#6B7280] hover:text-[#E11D2E] hover:bg-[#FEF2F2] disabled:opacity-40 transition-colors"
                         title="Delete goal"
                       >
                         {isDeleting ? (
@@ -304,32 +304,32 @@ export default function GoalsPage({
                     </div>
                   </div>
 
-                  <div className="w-full h-2.5 rounded-full bg-[#DBEAFE] overflow-hidden">
+                  <div className="w-full h-2.5 rounded-full bg-[#FEE2E2] overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
-                        isCompleted ? 'bg-[#16A34A]' : 'bg-[#0A4BFF]'
+                        isCompleted ? 'bg-[#22C55E]' : 'bg-[#E11D2E]'
                       }`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
 
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#0F172A] font-bold">
+                    <span className="text-[#111827] font-bold">
                       {formatCompactINR(goal.currentAmount)}{' '}
-                      <span className="text-[#64748B] font-normal">saved</span>
+                      <span className="text-[#6B7280] font-normal">saved</span>
                     </span>
-                    <span className="text-[#64748B]">
+                    <span className="text-[#6B7280]">
                       Target{' '}
-                      <span className="font-bold text-[#0F172A]">
+                      <span className="font-bold text-[#111827]">
                         {formatCompactINR(goal.targetAmount)}
                       </span>
                     </span>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#F4F7FC] flex flex-wrap items-center justify-between gap-3 text-xs text-[#64748B]">
-                  <span className="inline-flex items-center gap-1 font-semibold text-[#0F172A]">
-                    <TrendingUp className="w-3.5 h-3.5 text-[#16A34A]" />
+                <div className="pt-3 border-t border-[#F8F9FA] flex flex-wrap items-center justify-between gap-3 text-xs text-[#6B7280]">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#111827]">
+                    <TrendingUp className="w-3.5 h-3.5 text-[#22C55E]" />
                     {formatINR(goal.monthlyContribution)}/mo
                   </span>
                   <span className="inline-flex items-center gap-1">

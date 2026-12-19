@@ -260,15 +260,15 @@ export default function SimulatorPage() {
   return (
     <div className="space-y-6">
       {/* Header Bar */}
-      <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-2xl bg-white border border-[#ECEEF2] shadow-soft p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-extrabold text-[#0F172A] flex items-center gap-2">
-            <span className="p-2 rounded-2xl bg-[#EFF6FF] text-[#0A4BFF]">
+          <h2 className="text-lg font-extrabold text-[#111827] flex items-center gap-2">
+            <span className="p-2 rounded-2xl bg-[#FEF2F2] text-[#E11D2E]">
               <SlidersHorizontal className="w-4 h-4" />
             </span>
             What-If Financial &amp; SIP Simulator
           </h2>
-          <p className="text-xs text-[#64748B] mt-1">
+          <p className="text-xs text-[#6B7280] mt-1">
             Customize monthly expenses, enter exact income &amp; SIP targets, and project wealth in ₹ Lakhs/Crores
           </p>
         </div>
@@ -278,7 +278,7 @@ export default function SimulatorPage() {
             type="button"
             disabled={loadingActuals}
             onClick={handleLoadFromActuals}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0A4BFF] hover:bg-[#003BE0] text-xs font-semibold text-white disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#E11D2E] hover:bg-[#C81E2B] text-xs font-semibold text-white disabled:opacity-50 transition-colors"
           >
             {loadingActuals ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -290,15 +290,15 @@ export default function SimulatorPage() {
           <button
             type="button"
             onClick={handleClearExpenses}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-[#F4F7FC] border border-[#E5EBF5] text-xs font-semibold text-[#0F172A] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-[#F8F9FA] border border-[#ECEEF2] text-xs font-semibold text-[#111827] transition-colors"
           >
-            <Eraser className="w-3.5 h-3.5 text-[#64748B]" />
+            <Eraser className="w-3.5 h-3.5 text-[#6B7280]" />
             Clear Expenses
           </button>
           <button
             type="button"
             onClick={handleResetDefaults}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#EFF6FF] border border-[#E5EBF5] text-xs font-semibold text-[#0A4BFF] transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#FEF2F2] border border-[#ECEEF2] text-xs font-semibold text-[#E11D2E] transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset
@@ -310,8 +310,8 @@ export default function SimulatorPage() {
         <div
           className={`rounded-2xl border px-4 py-2.5 text-xs font-semibold flex items-center gap-2 ${
             actualsStatus.type === 'success'
-              ? 'bg-[#ECFDF3] border-[#D1FADF] text-[#16A34A]'
-              : 'bg-[#FEF2F2] border-[#FECACA] text-[#DC2626]'
+              ? 'bg-[#ECFDF3] border-[#BBF7D0] text-[#16A34A]'
+              : 'bg-[#FEF2F2] border-[#FECACA] text-[#E11D2E]'
           }`}
         >
           {actualsStatus.type === 'success' ? (
@@ -325,53 +325,53 @@ export default function SimulatorPage() {
 
       {/* Top Live Calculation KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-        <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-5">
-          <p className="text-[11px] font-semibold text-[#64748B]">Total Monthly Expenses</p>
-          <p className="text-xl font-extrabold text-[#DC2626] mt-1">{formatINR(totalExpenses)}</p>
-          <p className="text-[11px] text-[#64748B] mt-1">{expenseItems.length} custom items</p>
+        <div className="rounded-2xl bg-white border border-[#ECEEF2] shadow-soft p-5">
+          <p className="text-[11px] font-semibold text-[#6B7280]">Total Monthly Expenses</p>
+          <p className="text-xl font-extrabold text-[#E11D2E] mt-1">{formatINR(totalExpenses)}</p>
+          <p className="text-[11px] text-[#6B7280] mt-1">{expenseItems.length} custom items</p>
         </div>
 
-        <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-5">
-          <p className="text-[11px] font-semibold text-[#64748B]">Monthly Surplus (After SIP)</p>
+        <div className="rounded-2xl bg-white border border-[#ECEEF2] shadow-soft p-5">
+          <p className="text-[11px] font-semibold text-[#6B7280]">Monthly Surplus (After SIP)</p>
           <p
             className={`text-xl font-extrabold mt-1 ${
-              monthlySurplus >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
+              monthlySurplus >= 0 ? 'text-[#16A34A]' : 'text-[#E11D2E]'
             }`}
           >
             {formatINR(monthlySurplus, { showSign: true })}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-1">
+          <p className="text-[11px] text-[#6B7280] mt-1">
             Savings Rate:{' '}
-            <span className="font-bold text-[#0F172A]">{savingsRatePct}%</span>
+            <span className="font-bold text-[#111827]">{savingsRatePct}%</span>
           </p>
         </div>
 
-        <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-5">
-          <p className="text-[11px] font-semibold text-[#64748B]">Total Invested ({years} Yrs)</p>
-          <p className="text-xl font-extrabold text-[#0F172A] mt-1">
+        <div className="rounded-2xl bg-white border border-[#ECEEF2] shadow-soft p-5">
+          <p className="text-[11px] font-semibold text-[#6B7280]">Total Invested ({years} Yrs)</p>
+          <p className="text-xl font-extrabold text-[#111827] mt-1">
             {formatCompactINR(totalInvested)}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-1">
+          <p className="text-[11px] text-[#6B7280] mt-1">
             {formatINR(monthlySIP)}/mo · {stepUpPct}% step-up
           </p>
         </div>
 
-        <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-5">
-          <p className="text-[11px] font-semibold text-[#64748B]">Estimated Returns</p>
+        <div className="rounded-2xl bg-white border border-[#ECEEF2] shadow-soft p-5">
+          <p className="text-[11px] font-semibold text-[#6B7280]">Estimated Returns</p>
           <p className="text-xl font-extrabold text-[#16A34A] mt-1">
             +{formatCompactINR(estimatedReturns)}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-1">
+          <p className="text-[11px] text-[#6B7280] mt-1">
             At {expectedReturnPct.toFixed(1)}% CAGR
           </p>
         </div>
 
-        <div className="rounded-3xl bg-gradient-to-br from-[#0A4BFF] to-[#1E60FF] shadow-pill p-5 text-white">
+        <div className="rounded-2xl bg-gradient-to-br from-[#E11D2E] to-[#C81E2B] shadow-pill p-5 text-white">
           <p className="text-[11px] font-bold text-white/80">Final Wealth Corpus</p>
           <p className="text-xl font-extrabold text-white mt-1">
             {formatCompactINR(finalCorpus)}
           </p>
-          <p className="text-[11px] text-white/80 mt-1 font-medium">
+          <p className="text-[11px] text-white/85 mt-1 font-medium">
             6% CPI real: {formatCompactINR(inflationAdjusted)}
           </p>
         </div>
@@ -380,23 +380,23 @@ export default function SimulatorPage() {
       {/* Main Split */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         {/* Left: Custom Monthly Expenses */}
-        <div className="xl:col-span-5 rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-6 flex flex-col justify-between gap-4">
+        <div className="xl:col-span-5 rounded-2xl bg-white border border-[#ECEEF2] shadow-soft p-6 flex flex-col justify-between gap-4">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-[#0F172A]">Custom Monthly Expenses</h3>
-                <p className="text-xs text-[#64748B] mt-0.5">
+                <h3 className="text-base font-bold text-[#111827]">Custom Monthly Expenses</h3>
+                <p className="text-xs text-[#6B7280] mt-0.5">
                   Edit amounts inline, delete rows, or add new items
                 </p>
               </div>
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#FEF2F2] text-[#DC2626]">
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#FEF2F2] text-[#E11D2E]">
                 {formatINR(totalExpenses)}
               </span>
             </div>
 
             <form
               onSubmit={handleAddItem}
-              className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5]"
+              className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2]"
             >
               <input
                 type="text"
@@ -404,12 +404,12 @@ export default function SimulatorPage() {
                 placeholder="Item (e.g., Gym, Maid)"
                 value={newItem.name}
                 onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
-                className="sm:col-span-5 rounded-xl bg-white border border-[#E5EBF5] px-2.5 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:border-[#0A4BFF]"
+                className="sm:col-span-5 rounded-xl bg-white border border-[#ECEEF2] px-2.5 py-1.5 text-xs text-[#111827] placeholder:text-[#6B7280] focus:outline-none focus:border-[#E11D2E]"
               />
               <select
                 value={newItem.category}
                 onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
-                className="sm:col-span-3 rounded-xl bg-white border border-[#E5EBF5] px-2 py-1.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#0A4BFF]"
+                className="sm:col-span-3 rounded-xl bg-white border border-[#ECEEF2] px-2 py-1.5 text-xs text-[#111827] focus:outline-none focus:border-[#E11D2E]"
               >
                 {EXPENSE_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -424,11 +424,11 @@ export default function SimulatorPage() {
                 placeholder="₹ Amt"
                 value={newItem.amount}
                 onChange={(e) => setNewItem({ ...newItem, amount: e.target.value })}
-                className="sm:col-span-2 rounded-xl bg-white border border-[#E5EBF5] px-2.5 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:border-[#0A4BFF]"
+                className="sm:col-span-2 rounded-xl bg-white border border-[#ECEEF2] px-2.5 py-1.5 text-xs text-[#111827] placeholder:text-[#6B7280] focus:outline-none focus:border-[#E11D2E]"
               />
               <button
                 type="submit"
-                className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-xl bg-[#0A4BFF] hover:bg-[#003BE0] text-white font-semibold text-xs py-1.5 transition-colors"
+                className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-white font-semibold text-xs py-1.5 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add
@@ -439,20 +439,20 @@ export default function SimulatorPage() {
               {expenseItems.map((item) => (
                 <div
                   key={item.id}
-                  className="grid grid-cols-12 items-center gap-2 p-2.5 rounded-2xl bg-[#F8FAFC] border border-[#E5EBF5] hover:border-[#BFDBFE] transition-colors"
+                  className="grid grid-cols-12 items-center gap-2 p-2.5 rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] hover:border-[#FECACA] transition-colors"
                 >
                   <input
                     type="text"
                     value={item.name}
                     onChange={(e) => handleUpdateItem(item.id, 'name', e.target.value)}
                     aria-label="Expense item name"
-                    className="col-span-5 bg-transparent border border-transparent focus:border-[#E5EBF5] rounded-lg px-1.5 py-1 text-xs font-semibold text-[#0F172A] focus:outline-none"
+                    className="col-span-5 bg-transparent border border-transparent focus:border-[#ECEEF2] rounded-lg px-1.5 py-1 text-xs font-semibold text-[#111827] focus:outline-none"
                   />
                   <select
                     value={item.category}
                     onChange={(e) => handleUpdateItem(item.id, 'category', e.target.value)}
                     aria-label="Expense category"
-                    className="col-span-3 bg-white border border-[#E5EBF5] rounded-lg px-1.5 py-1 text-[11px] text-[#64748B] focus:outline-none focus:border-[#0A4BFF]"
+                    className="col-span-3 bg-white border border-[#ECEEF2] rounded-lg px-1.5 py-1 text-[11px] text-[#6B7280] focus:outline-none focus:border-[#E11D2E]"
                   >
                     {!EXPENSE_CATEGORIES.includes(item.category) && (
                       <option value={item.category}>{item.category}</option>
@@ -464,7 +464,7 @@ export default function SimulatorPage() {
                     ))}
                   </select>
                   <div className="col-span-3 relative">
-                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-[#64748B]">
+                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-[#6B7280]">
                       ₹
                     </span>
                     <input
@@ -474,13 +474,13 @@ export default function SimulatorPage() {
                       value={item.amount}
                       onChange={(e) => handleUpdateItem(item.id, 'amount', e.target.value)}
                       aria-label="Expense monthly amount"
-                      className="w-full bg-white border border-[#E5EBF5] rounded-lg pl-5 pr-2 py-1 text-xs font-bold text-[#0F172A] text-right focus:outline-none focus:border-[#0A4BFF]"
+                      className="w-full bg-white border border-[#ECEEF2] rounded-lg pl-5 pr-2 py-1 text-xs font-bold text-[#111827] text-right focus:outline-none focus:border-[#E11D2E]"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => handleDeleteItem(item.id)}
-                    className="col-span-1 flex items-center justify-center p-1.5 rounded-full text-[#64748B] hover:text-[#DC2626] hover:bg-[#FEF2F2] transition-colors"
+                    className="col-span-1 flex items-center justify-center p-1.5 rounded-full text-[#6B7280] hover:text-[#E11D2E] hover:bg-[#FEF2F2] transition-colors"
                     title="Delete expense row"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -489,31 +489,31 @@ export default function SimulatorPage() {
               ))}
 
               {expenseItems.length === 0 && (
-                <div className="py-8 text-center rounded-2xl bg-[#F4F7FC] border border-dashed border-[#CBD5E1] text-xs text-[#64748B]">
+                <div className="py-8 text-center rounded-2xl bg-[#F8F9FA] border border-dashed border-[#D1D5DB] text-xs text-[#6B7280]">
                   No custom expenses added. Use the form above or click{' '}
-                  <span className="text-[#0A4BFF] font-bold">Load from My Actual Expenses</span>.
+                  <span className="text-[#E11D2E] font-bold">Load from My Actual Expenses</span>.
                 </div>
               )}
             </div>
           </div>
 
           {categoryBreakdown.length > 0 && (
-            <div className="pt-3 border-t border-[#E5EBF5] space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+            <div className="pt-3 border-t border-[#ECEEF2] space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
                 Expense Share by Category
               </p>
               <div className="space-y-1.5">
                 {categoryBreakdown.slice(0, 4).map((cat) => (
                   <div key={cat.category} className="space-y-1">
                     <div className="flex justify-between text-[11px]">
-                      <span className="text-[#0F172A] font-medium">{cat.category}</span>
-                      <span className="text-[#0F172A] font-bold">
+                      <span className="text-[#111827] font-medium">{cat.category}</span>
+                      <span className="text-[#111827] font-bold">
                         {formatINR(cat.amount)} ({cat.pct}%)
                       </span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-[#DBEAFE] overflow-hidden">
+                    <div className="w-full h-1.5 rounded-full bg-[#FEE2E2] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#0A4BFF]"
+                        className="h-full rounded-full bg-[#E11D2E]"
                         style={{ width: `${cat.pct}%` }}
                       />
                     </div>
@@ -526,18 +526,18 @@ export default function SimulatorPage() {
 
         {/* Right: Controls & Projection Chart */}
         <div className="xl:col-span-7 space-y-5">
-          <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-6 space-y-4">
+          <div className="rounded-2xl bg-white border border-[#ECEEF2] shadow-soft p-6 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] space-y-2">
+              <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-bold text-[#0F172A]">Monthly Income (₹)</label>
+                  <label className="text-xs font-bold text-[#111827]">Monthly Income (₹)</label>
                   <input
                     type="number"
                     min="0"
                     step="1000"
                     value={monthlyIncome}
                     onChange={(e) => setMonthlyIncome(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-32 rounded-xl bg-white border border-[#E5EBF5] px-2.5 py-1 text-xs font-extrabold text-[#16A34A] text-right focus:outline-none focus:border-[#0A4BFF]"
+                    className="w-32 rounded-xl bg-white border border-[#ECEEF2] px-2.5 py-1 text-xs font-extrabold text-[#16A34A] text-right focus:outline-none focus:border-[#E11D2E]"
                   />
                 </div>
                 <input
@@ -551,9 +551,9 @@ export default function SimulatorPage() {
                 />
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] space-y-2">
+              <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-bold text-[#0F172A]">
+                  <label className="text-xs font-bold text-[#111827]">
                     Monthly SIP Investment (₹)
                   </label>
                   <input
@@ -562,7 +562,7 @@ export default function SimulatorPage() {
                     step="500"
                     value={monthlySIP}
                     onChange={(e) => setMonthlySIP(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-32 rounded-xl bg-white border border-[#E5EBF5] px-2.5 py-1 text-xs font-extrabold text-[#0A4BFF] text-right focus:outline-none focus:border-[#0A4BFF]"
+                    className="w-32 rounded-xl bg-white border border-[#ECEEF2] px-2.5 py-1 text-xs font-extrabold text-[#E11D2E] text-right focus:outline-none focus:border-[#E11D2E]"
                   />
                 </div>
                 <input
@@ -578,9 +578,9 @@ export default function SimulatorPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-3.5 rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] space-y-1.5">
+              <div className="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-[#0F172A]">Return %</label>
+                  <label className="text-xs font-semibold text-[#111827]">Return %</label>
                   <input
                     type="number"
                     min="1"
@@ -590,7 +590,7 @@ export default function SimulatorPage() {
                     onChange={(e) =>
                       setExpectedReturnPct(Math.max(0, Math.min(30, Number(e.target.value) || 0)))
                     }
-                    className="w-16 rounded-lg bg-white border border-[#E5EBF5] px-2 py-0.5 text-xs font-bold text-[#0F172A] text-right focus:outline-none focus:border-[#0A4BFF]"
+                    className="w-16 rounded-lg bg-white border border-[#ECEEF2] px-2 py-0.5 text-xs font-bold text-[#111827] text-right focus:outline-none focus:border-[#E11D2E]"
                   />
                 </div>
                 <input
@@ -604,9 +604,9 @@ export default function SimulatorPage() {
                 />
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] space-y-1.5">
+              <div className="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-[#0F172A]">Horizon (Yrs)</label>
+                  <label className="text-xs font-semibold text-[#111827]">Horizon (Yrs)</label>
                   <input
                     type="number"
                     min="1"
@@ -616,7 +616,7 @@ export default function SimulatorPage() {
                     onChange={(e) =>
                       setYears(Math.max(1, Math.min(40, Number(e.target.value) || 1)))
                     }
-                    className="w-16 rounded-lg bg-white border border-[#E5EBF5] px-2 py-0.5 text-xs font-bold text-[#0F172A] text-right focus:outline-none focus:border-[#0A4BFF]"
+                    className="w-16 rounded-lg bg-white border border-[#ECEEF2] px-2 py-0.5 text-xs font-bold text-[#111827] text-right focus:outline-none focus:border-[#E11D2E]"
                   />
                 </div>
                 <input
@@ -630,9 +630,9 @@ export default function SimulatorPage() {
                 />
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] space-y-1.5">
+              <div className="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-[#0F172A]">Step-Up %</label>
+                  <label className="text-xs font-semibold text-[#111827]">Step-Up %</label>
                   <input
                     type="number"
                     min="0"
@@ -642,7 +642,7 @@ export default function SimulatorPage() {
                     onChange={(e) =>
                       setStepUpPct(Math.max(0, Math.min(25, Number(e.target.value) || 0)))
                     }
-                    className="w-16 rounded-lg bg-white border border-[#E5EBF5] px-2 py-0.5 text-xs font-bold text-[#0A4BFF] text-right focus:outline-none focus:border-[#0A4BFF]"
+                    className="w-16 rounded-lg bg-white border border-[#ECEEF2] px-2 py-0.5 text-xs font-bold text-[#E11D2E] text-right focus:outline-none focus:border-[#E11D2E]"
                   />
                 </div>
                 <input
@@ -658,40 +658,40 @@ export default function SimulatorPage() {
             </div>
 
             <div className="space-y-1.5 pt-1">
-              <div className="flex flex-wrap items-center justify-between text-[11px] text-[#64748B] gap-2">
-                <span className="font-semibold text-[#0F172A]">Monthly Income Split</span>
+              <div className="flex flex-wrap items-center justify-between text-[11px] text-[#6B7280] gap-2">
+                <span className="font-semibold text-[#111827]">Monthly Income Split</span>
                 <div className="flex items-center gap-3 font-semibold">
-                  <span className="text-[#DC2626]">Expenses {formatINR(totalExpenses)}</span>
-                  <span className="text-[#0A4BFF]">SIP {formatINR(monthlySIP)}</span>
-                  <span className={monthlySurplus >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'}>
+                  <span className="text-[#E11D2E]">Expenses {formatINR(totalExpenses)}</span>
+                  <span className="text-[#111827]">SIP {formatINR(monthlySIP)}</span>
+                  <span className={monthlySurplus >= 0 ? 'text-[#16A34A]' : 'text-[#E11D2E]'}>
                     Surplus {formatINR(monthlySurplus, { showSign: true })}
                   </span>
                 </div>
               </div>
-              <div className="w-full h-3 rounded-full bg-[#F4F7FC] overflow-hidden flex">
+              <div className="w-full h-3 rounded-full bg-[#ECEEF2] overflow-hidden flex">
                 <div
-                  className="h-full bg-[#DC2626] transition-all duration-300"
+                  className="h-full bg-[#E11D2E] transition-all duration-300"
                   style={{ width: `${expBarPct}%` }}
                 />
                 <div
-                  className="h-full bg-[#0A4BFF] transition-all duration-300"
+                  className="h-full bg-[#111827] transition-all duration-300"
                   style={{ width: `${sipBarPct}%` }}
                 />
                 <div
-                  className="h-full bg-[#16A34A] transition-all duration-300"
+                  className="h-full bg-[#22C55E] transition-all duration-300"
                   style={{ width: `${surplusBarPct}%` }}
                 />
               </div>
             </div>
           </div>
 
-          <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-6">
+          <div className="rounded-2xl bg-white border border-[#ECEEF2] shadow-soft p-6">
             <div className="mb-3">
-              <h3 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#0A4BFF]" />
+              <h3 className="text-base font-bold text-[#111827] flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-[#E11D2E]" />
                 Wealth Corpus Projection ({years} Years)
               </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-[#6B7280] mt-0.5">
                 {stepUpPct}% annual step-up ({formatCompactINR(finalCorpus)}) vs flat 0% step-up ({formatCompactINR(finalBase.corpus)})
               </p>
             </div>
@@ -704,15 +704,15 @@ export default function SimulatorPage() {
       </div>
 
       {/* Quick EMI Impact Checker */}
-      <div className="rounded-3xl bg-white border border-[#E5EBF5] shadow-soft p-6 space-y-4">
+      <div className="rounded-2xl bg-white border border-[#ECEEF2] shadow-soft p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2.5 rounded-2xl bg-[#EFF6FF] text-[#0A4BFF]">
+            <div className="p-2.5 rounded-2xl bg-[#FEF2F2] text-[#E11D2E]">
               <Calculator className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#0F172A]">Quick EMI Impact Checker</h3>
-              <p className="text-xs text-[#64748B]">
+              <h3 className="text-base font-bold text-[#111827]">Quick EMI Impact Checker</h3>
+              <p className="text-xs text-[#6B7280]">
                 Check if a new loan EMI fits inside your monthly surplus
               </p>
             </div>
@@ -720,8 +720,8 @@ export default function SimulatorPage() {
           <span
             className={`px-3.5 py-1 rounded-full text-xs font-bold border ${
               postEmiSurplus >= 0
-                ? 'bg-[#ECFDF3] text-[#16A34A] border-[#D1FADF]'
-                : 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]'
+                ? 'bg-[#ECFDF3] text-[#16A34A] border-[#BBF7D0]'
+                : 'bg-[#FEF2F2] text-[#E11D2E] border-[#FECACA]'
             }`}
           >
             {postEmiSurplus >= 0
@@ -732,17 +732,17 @@ export default function SimulatorPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div className="p-3.5 rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] space-y-2">
+            <div className="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="emi-loan-amount" className="text-xs text-[#64748B] font-semibold">
+                <label htmlFor="emi-loan-amount" className="text-xs text-[#6B7280] font-semibold">
                   Loan Amount (₹)
                 </label>
-                <span className="text-[11px] font-bold text-[#0A4BFF]">
+                <span className="text-[11px] font-bold text-[#E11D2E]">
                   {formatCompactINR(loanAmount)}
                 </span>
               </div>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B]">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#6B7280]">
                   ₹
                 </span>
                 <input
@@ -753,7 +753,7 @@ export default function SimulatorPage() {
                   value={loanAmountStr}
                   onChange={(e) => setLoanAmountStr(e.target.value)}
                   placeholder="500000"
-                  className="w-full rounded-xl bg-white border border-[#E5EBF5] pl-7 pr-3 py-1.5 text-xs font-extrabold text-[#0F172A] focus:outline-none focus:border-[#0A4BFF]"
+                  className="w-full rounded-xl bg-white border border-[#ECEEF2] pl-7 pr-3 py-1.5 text-xs font-extrabold text-[#111827] focus:outline-none focus:border-[#E11D2E]"
                 />
               </div>
               <input
@@ -768,12 +768,12 @@ export default function SimulatorPage() {
               />
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] space-y-2">
+            <div className="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="emi-interest-rate" className="text-xs text-[#64748B] font-semibold">
+                <label htmlFor="emi-interest-rate" className="text-xs text-[#6B7280] font-semibold">
                   Interest Rate (%)
                 </label>
-                <span className="text-[11px] font-bold text-[#0A4BFF]">
+                <span className="text-[11px] font-bold text-[#E11D2E]">
                   {loanRatePct.toFixed(1)}%
                 </span>
               </div>
@@ -787,9 +787,9 @@ export default function SimulatorPage() {
                   value={loanRateStr}
                   onChange={(e) => setLoanRateStr(e.target.value)}
                   placeholder="9.2"
-                  className="w-full rounded-xl bg-white border border-[#E5EBF5] pl-3 pr-7 py-1.5 text-xs font-extrabold text-[#0F172A] focus:outline-none focus:border-[#0A4BFF]"
+                  className="w-full rounded-xl bg-white border border-[#ECEEF2] pl-3 pr-7 py-1.5 text-xs font-extrabold text-[#111827] focus:outline-none focus:border-[#E11D2E]"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B]">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#6B7280]">
                   %
                 </span>
               </div>
@@ -805,12 +805,12 @@ export default function SimulatorPage() {
               />
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] space-y-2">
+            <div className="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="emi-tenure-years" className="text-xs text-[#64748B] font-semibold">
+                <label htmlFor="emi-tenure-years" className="text-xs text-[#6B7280] font-semibold">
                   Tenure (Years)
                 </label>
-                <span className="text-[11px] font-bold text-[#0A4BFF]">
+                <span className="text-[11px] font-bold text-[#E11D2E]">
                   {loanTenureYears} {loanTenureYears === 1 ? 'Yr' : 'Yrs'}
                 </span>
               </div>
@@ -824,9 +824,9 @@ export default function SimulatorPage() {
                   value={loanTenureStr}
                   onChange={(e) => setLoanTenureStr(e.target.value)}
                   placeholder="5"
-                  className="w-full rounded-xl bg-white border border-[#E5EBF5] pl-3 pr-10 py-1.5 text-xs font-extrabold text-[#0F172A] focus:outline-none focus:border-[#0A4BFF]"
+                  className="w-full rounded-xl bg-white border border-[#ECEEF2] pl-3 pr-10 py-1.5 text-xs font-extrabold text-[#111827] focus:outline-none focus:border-[#E11D2E]"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#64748B]">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#6B7280]">
                   Yrs
                 </span>
               </div>
@@ -844,21 +844,21 @@ export default function SimulatorPage() {
           </div>
 
           <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] p-3.5">
-              <p className="text-[11px] text-[#64748B] font-medium">Monthly EMI</p>
-              <p className="text-base font-extrabold text-[#0A4BFF] mt-0.5">{formatINR(emiResult.emi)}</p>
+            <div className="rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] p-3.5">
+              <p className="text-[11px] text-[#6B7280] font-medium">Monthly EMI</p>
+              <p className="text-base font-extrabold text-[#E11D2E] mt-0.5">{formatINR(emiResult.emi)}</p>
             </div>
-            <div className="rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] p-3.5">
-              <p className="text-[11px] text-[#64748B] font-medium">Total Interest</p>
-              <p className="text-base font-extrabold text-[#DC2626] mt-0.5">
+            <div className="rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] p-3.5">
+              <p className="text-[11px] text-[#6B7280] font-medium">Total Interest</p>
+              <p className="text-base font-extrabold text-[#111827] mt-0.5">
                 {formatCompactINR(emiResult.totalInterest)}
               </p>
             </div>
-            <div className="rounded-2xl bg-[#F4F7FC] border border-[#E5EBF5] p-3.5">
-              <p className="text-[11px] text-[#64748B] font-medium">Surplus After EMI</p>
+            <div className="rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] p-3.5">
+              <p className="text-[11px] text-[#6B7280] font-medium">Surplus After EMI</p>
               <p
                 className={`text-base font-extrabold mt-0.5 ${
-                  postEmiSurplus >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
+                  postEmiSurplus >= 0 ? 'text-[#16A34A]' : 'text-[#E11D2E]'
                 }`}
               >
                 {formatINR(postEmiSurplus, { showSign: true })}
@@ -867,8 +867,8 @@ export default function SimulatorPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#EFF6FF] border border-[#DBEAFE] p-3.5 flex items-start gap-2.5 text-xs text-[#0F172A]">
-          <Sparkles className="w-4 h-4 text-[#0A4BFF] shrink-0 mt-0.5" />
+        <div className="rounded-2xl bg-[#ECFDF3] border border-[#BBF7D0] p-3.5 flex items-start gap-2.5 text-xs text-[#111827]">
+          <Sparkles className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" />
           <span>
             With your custom expenses ({formatINR(totalExpenses)}) and SIP ({formatINR(monthlySIP)}),
             a {formatCompactINR(loanAmount)} loan adds {formatINR(emiResult.emi)}/mo EMI.
