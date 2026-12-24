@@ -143,6 +143,12 @@ export async function syncCycleSnapshot(userId, cycleKey, salaryDay = 1) {
   if (!y || !m) return null;
 
   const meta = getCycleMetaForDate(formatIso(y, m, sDay), sDay);
+
+  // Slots are a 12-month ring keyed by month. A transaction older than the active window
+  // (or future-dated) would otherwise overwrite the current year's snapshot for that slot.
+  const inWindow = getLast12CycleMetas(sDay).some((c) => c.cycleKey === meta.cycleKey);
+  if (!inWindow) return null;
+
   const txns = await Transaction.find({ userId, cycleKey: meta.cycleKey }).lean();
 
   let income = 0;

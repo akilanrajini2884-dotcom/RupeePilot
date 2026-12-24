@@ -28,11 +28,11 @@ router.post('/', async (req, res) => {
     const title = String(body.title || body.name || '').trim();
     const targetAmount = Number(body.targetAmount ?? body.target_amount ?? 0);
 
-    if (!title || targetAmount <= 0) {
+    if (!title || !Number.isFinite(targetAmount) || targetAmount <= 0) {
       return res.status(400).json({ error: 'Goal title and positive targetAmount are required.' });
     }
 
-    const currentAmount = Math.max(0, Number(body.currentAmount ?? body.current_amount ?? 0));
+    const currentAmount = Math.max(0, Number(body.currentAmount ?? body.current_amount ?? 0) || 0);
     const isComplete = currentAmount >= targetAmount;
 
     const goal = await Goal.create({
@@ -41,8 +41,8 @@ router.post('/', async (req, res) => {
       category: String(body.category || 'General').trim(),
       targetAmount,
       currentAmount,
-      monthlyContribution: Math.max(0, Number(body.monthlyContribution ?? 0)),
-      expectedReturnPct: Math.min(40, Math.max(0, Number(body.expectedReturnPct ?? 10))),
+      monthlyContribution: Math.max(0, Number(body.monthlyContribution ?? 0) || 0),
+      expectedReturnPct: Math.min(40, Math.max(0, Number(body.expectedReturnPct ?? 10) || 0)),
       targetDate: String(body.targetDate || 'Dec 2028').trim(),
       instrument: String(body.instrument || 'Mutual Fund SIP').trim(),
       notes: String(body.notes || '').slice(0, 400),
