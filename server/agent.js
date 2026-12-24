@@ -9,13 +9,24 @@ function formatINR(amount) {
   return num < 0 ? `-${formatted}` : formatted;
 }
 
+const LANGUAGE_LABELS = {
+  en: 'English',
+  ta: 'Tamil (தமிழ்)',
+  hi: 'Hindi (हिन्दी)',
+  tanglish: 'Tanglish (Tamil written in English letters)',
+  te: 'Telugu (తెలుగు)',
+  ml: 'Malayalam (മലയാളം)',
+  kn: 'Kannada (ಕನ್ನಡ)',
+};
+
 function summarizeFinancialState(db) {
   const transactions = db.transactions || [];
   const goals = db.goals || [];
   const budget = db.budget || {};
+  const userName = db.userName || 'Friend';
 
   const months = Array.from(
-    new Set(transactions.map((t) => String(t.date || '').slice(0, 7)).filter(Boolean))
+    new Set(transactions.map((t) => String(t.cycleKey || t.date || '').slice(0, 7)).filter(Boolean))
   ).sort();
   const activeMonth = months[months.length - 1] || new Date().toISOString().slice(0, 7);
 
@@ -33,13 +44,14 @@ function summarizeFinancialState(db) {
     if (amt >= 0) totalInflow += amt;
     else totalOutflow += Math.abs(amt);
 
-    if (String(txn.date || '').startsWith(activeMonth)) {
+    const txnKey = String(txn.cycleKey || txn.date || '').slice(0, 7);
+    if (txnKey === activeMonth) {
       if (amt >= 0) {
         monthIncome += amt;
       } else {
         const abs = Math.abs(amt);
         monthExpense += abs;
-        const cat = txn.category || 'Other';
+        const cat = txn.category || 'Others';
         categorySpend[cat] = (categorySpend[cat] || 0) + abs;
         if (cat.toLowerCase().includes('sip') || cat.toLowerCase().includes('invest')) {
           monthSip += abs;
@@ -48,27 +60,9 @@ function summarizeFinancialState(db) {
     }
   }
 
-  const categoryLimits = budget.categories || {};
-  const overspentCategories = Object.entries(categorySpend)
-    .map(([category, spent]) => {
-      const limit = Number(categoryLimits[category] || 0);
-      return {
-        category,
-        spent,
-        limit,
-        overBy: limit > 0 ? spent - limit : 0,
-      };
-    })
-    .filter((item) => item.overBy > 0)
-    .sort((a, b) => b.overBy - a.overBy);
-
   const topCategories = Object.entries(categorySpend)
     .sort((a, b) => b[1] - a[1])
-    .map(([category, spent]) => ({
-      category,
-      spent,
-      budgetLimit: Number(categoryLimits[category] || 0) || null,
-    }));
+    .map(([category, spent]) => ({ category, spent }));
 
   const effectiveIncome = monthIncome || Number(budget.monthlyIncome || 0);
   const nonSipSpend = Math.max(0, monthExpense - monthSip);
@@ -77,256 +71,88 @@ function summarizeFinancialState(db) {
       ? Number((((effectiveIncome - nonSipSpend) / effectiveIncome) * 100).toFixed(1))
       : 0;
 
-  const emergencyGoal = goals.find((g) =>
-    `${g.title} ${g.category}`.toLowerCase().includes('emergency')
-  );
-  const efCurrent = Number(emergencyGoal?.currentAmount ?? budget.emergencyFundCurrent ?? 0);
-  const efTarget = Number(budget.emergencyFundTarget ?? emergencyGoal?.targetAmount ?? 500000);
-
-  const recentTransactions = [...transactions]
-    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
-    .slice(0, 12)
-    .map((t) => ({
-      date: t.date,
-      description: t.description,
-      amount: t.amount,
-      category: t.category,
-      mode: t.mode,
-    }));
-
-  const compactGoals = goals.map((g) => ({
-    title: g.title,
-    category: g.category,
-    currentAmount: g.currentAmount,
-    targetAmount: g.targetAmount,
-    monthlyContribution: g.monthlyContribution,
-    targetDate: g.targetDate,
-    progressPct: g.targetAmount > 0 ? Math.round((g.currentAmount / g.targetAmount) * 100) : 0,
-  }));
-
   return {
+    userName,
     activeMonth,
+    salaryDay: db.salaryDay || 1,
     totalBalance,
     totalInflow,
     totalOutflow,
     monthIncome: effectiveIncome,
     monthExpense,
-    nonSipSpend,
     monthSip,
     savingsRatePct,
-    monthlyLimit: Number(budget.monthlyLimit || budget.monthlyBudget || 85000),
+    monthlyLimit: Number(budget.monthlyLimit || budget.monthlyBudget || 0),
     topCategories,
-    overspentCategories,
-    efCurrent,
-    efTarget,
-    goals: compactGoals,
-    recentTransactions,
+    goals: goals.map((g) => ({
+      title: g.title,
+      category: g.category,
+      currentAmount: g.currentAmount,
+      targetAmount: g.targetAmount,
+      progressPct: g.targetAmount > 0 ? Math.round((g.currentAmount / g.targetAmount) * 100) : 0,
+    })),
+    recentTransactions: transactions.slice(0, 12).map((t) => ({
+      date: t.date,
+      description: t.description,
+      amount: t.amount,
+      category: t.category,
+      mode: t.mode,
+    })),
   };
 }
 
-function detectFollowUpTopic(history = []) {
-  for (let i = history.length - 1; i >= 0; i--) {
-    const t = String(history[i]?.text || '').toLowerCase();
-    if (!t) continue;
-    if (t.includes('swiggy') || t.includes('food') || t.includes('leak') || t.includes('overspend')) {
-      return 'leaks';
-    }
-    if (t.includes('tax') || t.includes('regime') || t.includes('80c') || t.includes('nps')) {
-      return 'tax';
-    }
-    if (t.includes('sip') || t.includes('nifty') || t.includes('mutual') || t.includes('split')) {
-      return 'sip';
-    }
-    if (t.includes('5,000') || t.includes('5000') || t.includes('save')) {
-      return 'save5000';
-    }
-    if (t.includes('goal') || t.includes('emergency')) {
-      return 'goals';
-    }
-    if (t.includes('emi') || t.includes('loan')) {
-      return 'emi';
-    }
-  }
-  return null;
-}
-
-function buildLocalFallbackReply(message, summary, history = []) {
+function buildLocalFallbackReply(message, summary, language = 'en') {
   const q = message.toLowerCase().trim();
-  const isFollowUp =
-    /^(what about|how do i|explain|tell me more|more details|why|next month|and what|cut that|how to cut|elaborate|can you)/.test(
-      q
-    ) || q.split(/\s+/).length <= 5;
-
-  const priorTopic = isFollowUp ? detectFollowUpTopic(history) : null;
-
-  // Check if user is asking about a specific merchant or category in recentTransactions/topCategories
-  const matchedTxns = summary.recentTransactions.filter((t) => {
-    const words = q.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length >= 4);
-    const hay = `${t.description} ${t.category}`.toLowerCase();
-    return words.some((w) => hay.includes(w));
-  });
-
-  if (
-    matchedTxns.length > 0 &&
-    !q.includes('leak') &&
-    !q.includes('5000') &&
-    !q.includes('5,000') &&
-    !q.includes('sip split')
-  ) {
-    const totalMatched = matchedTxns.reduce((s, t) => s + Math.abs(t.amount), 0);
-    const lines = matchedTxns
-      .slice(0, 5)
-      .map((t) => `• ${t.date}: ${t.description} (${formatINR(t.amount)})`)
-      .join('\n');
-    return (
-      `Here is what I found in your recent ledger (${formatINR(totalMatched)} across ${matchedTxns.length} matching entries):\n\n` +
-      `${lines}\n\n` +
-      `Would you like tips to optimize or set a tighter cap on this category?`
-    );
-  }
-
+  const isGreeting = /^(hi|hii|hey|hello|vanakkam|namaste|yo|good morning|good evening)\b/.test(q);
   const topCat = summary.topCategories[0];
-  const foodCat = summary.topCategories.find(
-    (c) => c.category.toLowerCase().includes('food') || c.category.toLowerCase().includes('swiggy')
-  );
 
-  if (q.includes('next month') && priorTopic) {
-    const projectedSpend = Math.max(0, summary.nonSipSpend - 4000);
-    const projectedSurplus = summary.monthIncome - projectedSpend - summary.monthSip;
+  if (isGreeting) {
+    return `Hii ${summary.userName}! Good to see you. How's your day going — want to talk savings, plan a goal, or quickly log an expense?`;
+  }
+
+  if (q.includes('leak') || q.includes('overspend') || q.includes('max spend') || q.includes('highest')) {
+    if (!topCat) {
+      return `You don't have any expenses logged yet for ${summary.activeMonth}, ${summary.userName}! Start adding your daily spends by text, voice, or receipt photo and I'll spot the leaks for you.`;
+    }
+    return `Your biggest spend category in ${summary.activeMonth} is ${topCat.category} at ${formatINR(topCat.spent)} out of ${formatINR(summary.monthExpense)} total outflow. Want a quick plan to trim that down?`;
+  }
+
+  if (q.includes('balance') || q.includes('summary') || q.includes('overview') || q.includes('report')) {
     return (
-      `For next month, if we trim ~₹4,000 from your ${
-        foodCat ? `${foodCat.category} (${formatINR(foodCat.spent)})` : 'top discretionary category'
-      }, your non-SIP expenses drop from ${formatINR(summary.nonSipSpend)} to ~${formatINR(projectedSpend)}.\n\n` +
-      `• Projected Income: ${formatINR(summary.monthIncome)}\n` +
-      `• Projected SIPs: ${formatINR(summary.monthSip)}\n` +
-      `• Extra Unallocated Surplus: ${formatINR(Math.max(0, projectedSurplus))}\n\n` +
-      `You can route that extra ₹4,000 directly into your Emergency Fund or Nifty 50 SIP.`
+      `Here's a quick check for ${summary.activeMonth}, ${summary.userName}:\n` +
+      `• Balance: ${formatINR(summary.totalBalance)}\n` +
+      `• Income: ${formatINR(summary.monthIncome)}\n` +
+      `• Spending: ${formatINR(summary.monthExpense)}\n` +
+      `• Savings Rate: ${summary.savingsRatePct}%`
     );
   }
 
-  if (q.includes('leak') || q.includes('overspend') || priorTopic === 'leaks') {
-    const overList =
-      summary.overspentCategories.length > 0
-        ? summary.overspentCategories
-            .map(
-              (o) =>
-                `• ${o.category}: ${formatINR(o.spent)} spent vs ${formatINR(o.limit)} budget (+${formatINR(o.overBy)} over)`
-            )
-            .join('\n')
-        : topCat
-        ? `• Highest spend in ${summary.activeMonth}: ${topCat.category} at ${formatINR(topCat.spent)}`
-        : '• No category overspends detected yet.';
-
-    return (
-      `Spending Leak Audit (${summary.activeMonth}):\n` +
-      `${overList}\n\n` +
-      `Total monthly outflow is ${formatINR(summary.monthExpense)} (including ${formatINR(summary.monthSip)} in SIPs) against ${formatINR(summary.monthIncome)} income. ` +
-      `Cutting your overspent categories by 25–30% frees up ₹3,500–₹5,000/month immediately.`
-    );
+  if (q.includes('sip') || q.includes('invest') || q.includes('mutual')) {
+    return `A solid beginner-friendly split is 50% Nifty 50 Index, 30% Flexi Cap, and 20% Debt/Gold or Emergency FD. Tell me how much you want to invest monthly and I'll break it down in ₹ for you!`;
   }
 
-  if (q.includes('5,000') || q.includes('5000') || q.includes('save') || q.includes('samippu') || priorTopic === 'save5000') {
-    const foodLine = foodCat
-      ? `1) Cap ${foodCat.category} (currently ${formatINR(foodCat.spent)}) by skipping 4–5 delivery orders -> saves ~₹2,800.`
-      : `1) Trim ${topCat ? `${topCat.category} (${formatINR(topCat.spent)})` : 'dining/delivery'} by 15% -> saves ~₹2,500.`;
-
-    const shoppingCat = summary.topCategories.find((c) =>
-      c.category.toLowerCase().includes('shop')
-    );
-    const shopLine = shoppingCat
-      ? `2) Apply a 48-hour wait rule on ${shoppingCat.category} (${formatINR(shoppingCat.spent)}) -> saves ~₹1,500.`
-      : `2) Pause unused OTT/subscriptions & batch quick-commerce orders -> saves ~₹1,500.`;
-
-    return (
-      `₹5,000/Month Savings Plan (${summary.activeMonth}):\n\n` +
-      `${foodLine}\n` +
-      `${shopLine}\n` +
-      `3) Sweep ₹1,000+ of idle savings cash into a 7.1% Liquid Fund / auto-sweep FD -> adds ~₹1,000 buffer.\n\n` +
-      `Investing ₹5,000/month at 12% XIRR compounds to ~₹11.61 Lakhs in 10 years.`
-    );
+  if (q.includes('save') || q.includes('goal') || q.includes('marriage') || q.includes('gold') || q.includes('house')) {
+    return `You currently have ${summary.goals.length} active goal${summary.goals.length === 1 ? '' : 's'} tracked. Pick a monthly target you can comfortably automate on your salary day (${summary.salaryDay}th) — even small consistent steps compound fast!`;
   }
 
-  if (q.includes('tax') || q.includes('regime') || q.includes('80c') || q.includes('nps') || priorTopic === 'tax') {
-    const annualIncome = summary.monthIncome * 12;
-    return (
-      `New vs Old Tax Regime (Est. Annual Income ${formatINR(annualIncome)}):\n\n` +
-      `• New Regime (Default): ₹75,000 Standard Deduction + lower slab rates with zero lock-in. Usually wins if total deductions (HRA + 80C ₹1.5L + 80D + Home Loan) are under ~₹4.25 Lakhs.\n` +
-      `• Section 80CCD(2) Employer NPS: Tax-exempt up to 14% of Basic even inside the New Regime.\n` +
-      `• Old Regime: Only better if your HRA + full ₹1.5L 80C + ₹50k NPS 80CCD(1B) + 80D exceed ~₹4.25 Lakhs.`
-    );
+  if (q.includes('tax') || q.includes('regime')) {
+    return `Under the New Tax Regime, the ₹75,000 standard deduction and lower slabs usually win unless your combined HRA + 80C + 80D + Home Loan deductions exceed ~₹4.25 Lakhs/year.`;
   }
 
-  if (q.includes('sip') || q.includes('split') || q.includes('mutual') || q.includes('invest') || priorTopic === 'sip') {
-    const targetSip = Math.max(
-      10000,
-      summary.monthSip || Math.round((summary.monthIncome - summary.nonSipSpend) * 0.6)
-    );
-    const nifty = Math.round(targetSip * 0.45);
-    const flexi = Math.round(targetSip * 0.3);
-    const midSmall = Math.round(targetSip * 0.15);
-    const debtGold = Math.max(0, targetSip - nifty - flexi - midSmall);
-
-    return (
-      `Monthly SIP Split for ${formatINR(targetSip)}/mo:\n\n` +
-      `• 45% Nifty 50 Index (${formatINR(nifty)}): Core large-cap stability\n` +
-      `• 30% Flexi Cap (${formatINR(flexi)}): Domestic + global diversification\n` +
-      `• 15% Mid / Small Cap (${formatINR(midSmall)}): High-growth satellite for 7+ yrs\n` +
-      `• 10% Debt / Gold (${formatINR(debtGold)}): PPF / Arbitrage / SGB cushion`
-    );
-  }
-
-  if (q.includes('goal') || q.includes('emergency') || priorTopic === 'goals') {
-    const gap = Math.max(0, summary.efTarget - summary.efCurrent);
-    const goalLines = summary.goals
-      .slice(0, 5)
-      .map((g) => `• ${g.title}: ${formatINR(g.currentAmount)} / ${formatINR(g.targetAmount)} (${g.progressPct}%)`)
-      .join('\n');
-
-    return (
-      `Your Active Goals:\n\n${goalLines}\n\n` +
-      `Emergency Fund gap is ${formatINR(gap)}. Keep top-ups steady until you hit 100%.`
-    );
-  }
-
-  if (q.includes('emi') || q.includes('loan')) {
-    const safeEmiCap = Math.round(summary.monthIncome * 0.3);
-    return (
-      `On your ${formatINR(summary.monthIncome)} monthly income, keep total EMIs under 30% (${formatINR(safeEmiCap)}/mo) so your ${formatINR(summary.monthSip)}/mo SIP stays undisturbed.\n\n` +
-      `You can test exact loan amounts, rates, and tenures inside the What-If Simulator's Quick EMI Impact Checker.`
-    );
-  }
-
-  if (q.includes('balance') || q.includes('budget') || q.includes('income') || q.includes('how much')) {
-    return (
-      `Here are your current figures (${summary.activeMonth}):\n` +
-      `• Net Ledger Balance: ${formatINR(summary.totalBalance)}\n` +
-      `• Monthly Income: ${formatINR(summary.monthIncome)}\n` +
-      `• Monthly Outflow: ${formatINR(summary.monthExpense)} (Budget Limit: ${formatINR(summary.monthlyLimit)})\n` +
-      `• Monthly SIPs: ${formatINR(summary.monthSip)} · Savings Rate: ${summary.savingsRatePct}%`
-    );
-  }
-
-  return (
-    `I'm Buddy, your RupeePilot assistant (currently in local fallback mode because the live Gemini AI service didn't respond).\n\n` +
-    `Regarding "${message}": your ${summary.activeMonth} income is ${formatINR(summary.monthIncome)}, outflow is ${formatINR(summary.monthExpense)}, and net balance is ${formatINR(summary.totalBalance)}. ` +
-    `Try asking specifically about spending leaks, saving ₹5,000, a merchant name (like Swiggy/Zomato/Rent), SIP split, EMI limits, tax regime, or your goals!`
-  );
+  const langHint = language && language !== 'en' ? ` (Preferred language: ${LANGUAGE_LABELS[language] || language})` : '';
+  return `Got it, ${summary.userName}! I'm running in local mode right now because Gemini AI isn't reachable${langHint}, so I'm keeping it simple. Ask me about your top spending, savings tips, SIPs, EMI, or taxes — or use the mic/receipt button to log expenses!`;
 }
 
 function buildGeminiContents(message, history = []) {
   const contents = [];
 
   if (Array.isArray(history)) {
-    const recent = history.slice(-10);
+    const recent = history.slice(-12);
     for (const item of recent) {
       const text = String(item?.text || '').trim();
       if (!text) continue;
       const role = item?.role === 'assistant' || item?.role === 'model' ? 'model' : 'user';
-
-      // Gemini requires starting with a user turn and alternating or merging cleanly
-      if (contents.length === 0 && role === 'model') {
-        continue;
-      }
+      if (contents.length === 0 && role === 'model') continue;
 
       const prev = contents[contents.length - 1];
       if (prev && prev.role === role) {
@@ -347,47 +173,25 @@ function buildGeminiContents(message, history = []) {
   return contents;
 }
 
-async function callGeminiIfConfigured(message, summary, history = []) {
+function getGeminiConfig() {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-  if (!apiKey || apiKey === 'your_gemini_api_key_here') {
-    console.warn('[RupeePilot Agent] GEMINI_API_KEY is not configured; using fallback.');
-    return null;
-  }
-
   const model = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+  const valid = Boolean(apiKey && apiKey !== 'your_gemini_api_key_here');
+  return { apiKey, model, valid };
+}
+
+async function callGeminiRaw(bodyPayload) {
+  const { apiKey, model, valid } = getGeminiConfig();
+  if (!valid) return null;
+
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-  const systemInstructionText = [
-    'You are Buddy, RupeePilot’s friendly, sharp Personal Finance Planning Agent for an Indian user.',
-    'Rules:',
-    '1. Directly answer the user’s EXACT question first. Do NOT dump a generic dashboard overview unless they specifically ask for a summary.',
-    '2. Maintain natural multi-turn conversation memory across follow-ups ("what about next month?", "explain that more", "how do I cut that?").',
-    '3. Ground your answers in the live database snapshot below using Indian Rupee formatting (₹, Lakhs, Crores) and Indian context (UPI, Swiggy/Zomato, SIPs, Nifty 50, PPF, NPS 80CCD(2), Old vs New Tax Regime) whenever relevant.',
-    '4. If the user asks a general finance, tax, SIP, or EMI question, answer it clearly and concisely, then briefly connect it to their actual numbers if helpful.',
-    '5. Language matching: if the user writes in Tamil or Tanglish, respond naturally in Tanglish/English matching their style; otherwise respond in crisp Indian English.',
-    '6. Keep replies clear, scannable, and under ~200 words unless asked for deep detail.',
-    '',
-    'Live User Database Snapshot (JSON):',
-    JSON.stringify(summary),
-  ].join('\n');
-
-  const contents = buildGeminiContents(message, history);
-
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: {
-        parts: [{ text: systemInstructionText }],
-      },
-      contents,
-      generationConfig: {
-        temperature: 0.45,
-        maxOutputTokens: 700,
-      },
-    }),
+    body: JSON.stringify(bodyPayload),
   });
 
   if (!response.ok) {
@@ -406,29 +210,234 @@ async function callGeminiIfConfigured(message, summary, history = []) {
     throw new Error(`Empty response from Gemini API: ${JSON.stringify(data).slice(0, 250)}`);
   }
 
-  return {
-    reply: text,
-    source: 'gemini',
-    model,
-    usedGemini: true,
-  };
+  return { text, model };
 }
 
-export async function generateChatResponse(message, db, history = []) {
+export async function generateChatResponse(message, db, history = [], preferredLanguage = 'en') {
   const summary = summarizeFinancialState(db);
+  const langLabel = LANGUAGE_LABELS[preferredLanguage] || preferredLanguage || 'English';
+
+  const systemInstructionText = [
+    `You are Buddy, ${summary.userName}'s warm, smart, human-like personal finance partner inside RupeePilot.`,
+    'Conversation Style Rules:',
+    '1. Talk like a real, supportive friend & finance partner — natural, warm, concise, and encouraging.',
+    '2. CRITICAL: Do NOT automatically dump expense tables, transaction lists, or dashboard summaries unless the user explicitly asks for a summary/breakdown/report!',
+    '3. Maintain natural multi-turn memory across the conversation history.',
+    `4. LANGUAGE MATCHING (HIGHEST PRIORITY): Automatically detect the exact language/script of the user's latest message (English, Tamil, Hindi, Tanglish, Telugu, Malayalam, Kannada, Spanish, French, etc.) and reply naturally in THAT same language! If the user writes neutrally or matches UI preference, default to ${langLabel}.`,
+    '5. When money numbers are genuinely relevant, use Indian Rupees (₹, Lakhs, Crores) grounded in the private snapshot below. If the user is a fresh user with ₹0 balance/no expenses yet, stay positive and encourage them warmly rather than complaining about missing data.',
+    '6. Keep replies crisp and scannable (under ~180 words unless asked to go deep).',
+    '',
+    'Private User Context (use silently; only cite when relevant to the question):',
+    JSON.stringify(summary),
+  ].join('\n');
 
   try {
-    const geminiResult = await callGeminiIfConfigured(message, summary, history);
-    if (geminiResult) {
-      return geminiResult;
+    const res = await callGeminiRaw({
+      systemInstruction: { parts: [{ text: systemInstructionText }] },
+      contents: buildGeminiContents(message, history),
+      generationConfig: {
+        temperature: 0.6,
+        maxOutputTokens: 700,
+      },
+    });
+
+    if (res) {
+      return {
+        reply: res.text,
+        source: 'gemini',
+        model: res.model,
+        usedGemini: true,
+      };
     }
   } catch (err) {
-    console.error('[RupeePilot Agent] Gemini API call failed:', err);
+    console.error('[RupeePilot Agent] Gemini chat failed:', err.message);
   }
 
   return {
-    reply: buildLocalFallbackReply(message, summary, history),
+    reply: buildLocalFallbackReply(message, summary, preferredLanguage),
     source: 'fallback',
     isFallback: true,
+  };
+}
+
+function guessCategoryFromText(text = '') {
+  const q = text.toLowerCase();
+  if (/petrol|fuel|diesel|bike|car|service|tyre|repair|mechanic|oil|toll|parking|vehicle/.test(q)) return 'Vehicle';
+  if (/swiggy|zomato|food|chai|tea|coffee|lunch|dinner|breakfast|biryani|snack|hotel|restaurant|grocer|blinkit|zepto/.test(q)) return 'Food';
+  if (/family|mom|dad|parent|home|wife|husband|kid|brother|sister/.test(q)) return 'Family';
+  if (/friend|split|party|outing|movie|hangout|gift/.test(q)) return 'Friends';
+  if (/office|workplace|work|commute|cab|metro|uber|ola/.test(q)) return 'Workplace';
+  if (/school|college|tuition|course|exam|book|education|fee/.test(q)) return 'Education';
+  if (/marriage|wedding|bridal|engagement/.test(q)) return 'Marriage';
+  if (/gold|silver|jewel|chain|ring|bangle/.test(q)) return 'Gold & Jewellery';
+  if (/house loan|home loan|mortgage|down payment/.test(q)) return 'House Loan';
+  if (/emi|loan|installment/.test(q)) return 'EMI & Loans';
+  if (/rent|bescom|eb bill|electricity|water|wifi|airtel|jio|recharge|bill/.test(q)) return 'Bills';
+  if (/salary|payroll|stipend|wage/.test(q)) return 'Salary';
+  if (/freelance|client|bonus|cashback|dividend|interest/.test(q)) return 'Freelance';
+  if (/sip|mutual fund|ppf|nps|stock|invest/.test(q)) return 'SIP & Investments';
+  if (/amazon|flipkart|myntra|shop|cloth|shoe/.test(q)) return 'Shopping';
+  return 'Others';
+}
+
+function fallbackParseTranscript(transcript) {
+  const clean = String(transcript || '').trim();
+  const numMatch = clean.replace(/,/g, '').match(/(\d+(?:\.\d{1,2})?)/);
+  const amount = numMatch ? Number(numMatch[1]) : 0;
+  const isIncome = /salary|received|credited|earned|got |income|bonus|refund|freelance|varavu/i.test(clean);
+  const type = isIncome ? 'income' : 'expense';
+  const category = guessCategoryFromText(clean);
+  const isMaintenance = /maintenance|service|repair|tyre|oil|mechanic|brake/i.test(clean);
+  const isEmi = /\bemi\b|loan repayment|installment/i.test(clean);
+
+  let mode = 'Voice';
+  if (/upi|gpay|phonepe|paytm/i.test(clean)) mode = 'UPI';
+  else if (/card|credit|debit/i.test(clean)) mode = 'Credit Card';
+  else if (/cash/i.test(clean)) mode = 'Cash';
+  else if (/neft|imps|bank/i.test(clean)) mode = 'NEFT';
+
+  return {
+    description: clean.slice(0, 80) || (isIncome ? 'Voice Income' : 'Voice Expense'),
+    amount: Math.abs(amount),
+    type,
+    category,
+    subCategory: isMaintenance ? 'Service/Maintenance' : category === 'Vehicle' ? 'Fuel' : '',
+    mode,
+    date: new Date().toISOString().slice(0, 10),
+    isMaintenance,
+    isEmi,
+    source: 'fallback',
+  };
+}
+
+function extractJsonObject(rawText) {
+  const stripped = String(rawText || '')
+    .replace(/```json\s*/gi, '')
+    .replace(/```\s*/g, '')
+    .trim();
+  const match = stripped.match(/\{[\s\S]*\}/);
+  if (!match) return null;
+  return JSON.parse(match[0]);
+}
+
+/**
+ * Parse natural voice transcript (any language, incl. Tamil/Tanglish/Hindi/English)
+ * into a structured transaction object.
+ */
+export async function parseVoiceToTransaction(transcript, language = 'en') {
+  const today = new Date().toISOString().slice(0, 10);
+  const categories = [
+    'Family', 'Friends', 'Workplace', 'Food', 'Vehicle', 'Education', 'Marriage',
+    'Gold & Jewellery', 'House Loan', 'Future Scope', 'EMI & Loans', 'Rent & Housing',
+    'Groceries', 'Bills', 'Shopping', 'SIP & Investments', 'Salary', 'Freelance', 'Others',
+  ];
+
+  try {
+    const prompt = [
+      'Extract a single financial transaction from this spoken voice transcript (may be in English, Tamil, Tanglish, Hindi, Telugu, Malayalam, etc.).',
+      `Today is ${today}. User language hint: ${LANGUAGE_LABELS[language] || language}.`,
+      `Allowed categories: ${categories.join(', ')}.`,
+      'Return ONLY a strict JSON object with keys:',
+      '{ "description": string, "amount": positive number, "type": "income"|"expense", "category": string, "subCategory": string, "mode": "UPI"|"Cash"|"Credit Card"|"NEFT"|"Voice", "date": "YYYY-MM-DD", "isMaintenance": boolean, "isEmi": boolean }',
+      `Transcript: "${transcript}"`,
+    ].join('\n');
+
+    const res = await callGeminiRaw({
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.1, maxOutputTokens: 300 },
+    });
+
+    if (res) {
+      const parsed = extractJsonObject(res.text);
+      if (parsed && Number(parsed.amount) > 0) {
+        return {
+          description: String(parsed.description || transcript).slice(0, 100),
+          amount: Math.abs(Number(parsed.amount)),
+          type: parsed.type === 'income' ? 'income' : 'expense',
+          category: categories.includes(parsed.category)
+            ? parsed.category
+            : guessCategoryFromText(`${parsed.description} ${transcript}`),
+          subCategory: String(parsed.subCategory || ''),
+          mode: String(parsed.mode || 'Voice'),
+          date: /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.date || '')) ? parsed.date : today,
+          isMaintenance: Boolean(parsed.isMaintenance),
+          isEmi: Boolean(parsed.isEmi),
+          source: 'gemini',
+        };
+      }
+    }
+  } catch (err) {
+    console.warn('[RupeePilot Agent] Voice Gemini parse failed, using fallback:', err.message);
+  }
+
+  return fallbackParseTranscript(transcript);
+}
+
+/**
+ * Use Gemini Vision to extract structured transaction data from a receipt / bill screenshot.
+ */
+export async function parseReceiptImage(base64Data, mimeType = 'image/jpeg', language = 'en') {
+  const today = new Date().toISOString().slice(0, 10);
+  const categories = [
+    'Family', 'Friends', 'Workplace', 'Food', 'Vehicle', 'Education', 'Marriage',
+    'Gold & Jewellery', 'House Loan', 'Future Scope', 'EMI & Loans', 'Rent & Housing',
+    'Groceries', 'Bills', 'Shopping', 'SIP & Investments', 'Salary', 'Freelance', 'Others',
+  ];
+
+  const cleanBase64 = String(base64Data || '').replace(/^data:[^;]+;base64,/, '');
+  if (!cleanBase64) {
+    throw new Error('No image data provided.');
+  }
+
+  const prompt = [
+    'You are an OCR financial receipt extractor for Indian bills/UPI screenshots/invoices.',
+    `Today is ${today}. Language hint: ${LANGUAGE_LABELS[language] || language}.`,
+    `Allowed categories: ${categories.join(', ')}.`,
+    'Extract merchant name, total payable amount (positive number), date (YYYY-MM-DD, fallback to today if unreadable), type ("expense" or "income" for credit screenshots), best matching category, subCategory (e.g. "Fuel", "Service/Maintenance", "Dining"), mode ("UPI", "Credit Card", "Cash", "NEFT"), isMaintenance (true if vehicle service/repair/oil/tyre), isEmi (true if loan EMI), and a short summary line.',
+    'Return ONLY a strict JSON object with keys:',
+    '{ "description": string, "merchant": string, "amount": number, "type": "expense"|"income", "category": string, "subCategory": string, "mode": string, "date": "YYYY-MM-DD", "isMaintenance": boolean, "isEmi": boolean, "rawText": string }',
+  ].join('\n');
+
+  const res = await callGeminiRaw({
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          { text: prompt },
+          { inlineData: { mimeType: mimeType || 'image/jpeg', data: cleanBase64 } },
+        ],
+      },
+    ],
+    generationConfig: { temperature: 0.1, maxOutputTokens: 450 },
+  });
+
+  if (!res) {
+    throw new Error(
+      'GEMINI_API_KEY is not configured on the server. Add it in server/.env to enable Gemini Vision receipt scanning.'
+    );
+  }
+
+  const parsed = extractJsonObject(res.text);
+  if (!parsed) {
+    throw new Error('Could not extract structured data from the receipt image. Try a clearer photo.');
+  }
+
+  const amount = Math.abs(Number(parsed.amount) || 0);
+  const description = String(parsed.merchant || parsed.description || 'Scanned Receipt').slice(0, 100);
+  return {
+    description,
+    merchant: description,
+    amount,
+    type: parsed.type === 'income' ? 'income' : 'expense',
+    category: categories.includes(parsed.category)
+      ? parsed.category
+      : guessCategoryFromText(`${description} ${parsed.rawText || ''}`),
+    subCategory: String(parsed.subCategory || ''),
+    mode: String(parsed.mode || 'UPI'),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.date || '')) ? parsed.date : today,
+    isMaintenance: Boolean(parsed.isMaintenance),
+    isEmi: Boolean(parsed.isEmi),
+    rawText: String(parsed.rawText || '').slice(0, 400),
+    source: 'gemini-vision',
   };
 }

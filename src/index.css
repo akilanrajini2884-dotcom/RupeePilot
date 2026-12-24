@@ -2,26 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --rp-bg: #F4F6FC;
+  --rp-bg-elevated: #FFFFFF;
+  --rp-surface: #FFFFFF;
+  --rp-surface-alt: #F1F4FB;
+  --rp-bubble: #EEF2FF;
+  --rp-input-bg: #FFFFFF;
+  --rp-header-bg: rgba(244, 246, 252, 0.85);
+  --rp-sidebar-bg: rgba(255, 255, 255, 0.94);
+  --rp-border: rgba(15, 23, 42, 0.08);
+  --rp-border-strong: rgba(15, 23, 42, 0.18);
+  --rp-text: #0F172A;
+  --rp-muted: #64748B;
+  --rp-subtle: #94A3B8;
+  --rp-track: rgba(15, 23, 42, 0.08);
+  --rp-grid: rgba(15, 23, 42, 0.08);
+  --rp-shadow: 0 12px 32px -14px rgba(15, 23, 42, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
+  --rp-green: #16A34A;
+  --rp-coral: #E11D48;
+  --rp-glow-1: rgba(82, 100, 255, 0.13);
+  --rp-glow-2: rgba(167, 139, 250, 0.12);
+  --rp-tooltip-bg: #FFFFFF;
+}
+
+html.dark {
+  color-scheme: dark;
+  --rp-bg: #05060F;
+  --rp-bg-elevated: #0B0E1D;
+  --rp-surface: #111528;
+  --rp-surface-alt: #161B33;
+  --rp-bubble: #1E2542;
+  --rp-input-bg: #0B0E1D;
+  --rp-header-bg: rgba(5, 6, 15, 0.78);
+  --rp-sidebar-bg: rgba(11, 14, 29, 0.95);
+  --rp-border: rgba(255, 255, 255, 0.08);
+  --rp-border-strong: rgba(255, 255, 255, 0.2);
+  --rp-text: #FFFFFF;
+  --rp-muted: #94A3B8;
+  --rp-subtle: #64748B;
+  --rp-track: rgba(255, 255, 255, 0.08);
+  --rp-grid: rgba(255, 255, 255, 0.07);
+  --rp-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+  --rp-green: #4ADE80;
+  --rp-coral: #FB7185;
+  --rp-glow-1: rgba(26, 34, 90, 0.58);
+  --rp-glow-2: rgba(16, 24, 64, 0.68);
+  --rp-tooltip-bg: #1E2542;
+}
+
 @layer base {
   html {
-    color-scheme: dark;
-    background-color: #05060F;
+    background-color: var(--rp-bg);
   }
 
   body {
-    background-color: #05060F;
+    background-color: var(--rp-bg);
     background-image:
-      radial-gradient(ellipse 75% 48% at 18% 0%, rgba(26, 34, 90, 0.58) 0%, transparent 60%),
-      radial-gradient(ellipse 65% 42% at 88% 8%, rgba(16, 24, 64, 0.68) 0%, transparent 58%),
-      radial-gradient(ellipse 60% 45% at 55% 96%, rgba(26, 34, 90, 0.34) 0%, transparent 62%);
+      radial-gradient(ellipse 75% 48% at 18% 0%, var(--rp-glow-1) 0%, transparent 60%),
+      radial-gradient(ellipse 65% 42% at 88% 8%, var(--rp-glow-2) 0%, transparent 58%);
     background-attachment: fixed;
-    color: #FFFFFF;
+    color: var(--rp-text);
     font-feature-settings: "tnum" on, "lnum" on;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   select option {
-    background-color: #111528;
-    color: #FFFFFF;
+    background-color: var(--rp-surface);
+    color: var(--rp-text);
   }
 
   ::-webkit-scrollbar {
@@ -29,10 +78,10 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #05060F;
+    background: var(--rp-bg);
   }
   ::-webkit-scrollbar-thumb {
-    background: #242C4F;
+    background: var(--rp-border-strong);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
@@ -40,28 +89,13 @@
   }
 }
 
-@layer components {
-  .rp-card {
-    background-color: rgba(17, 21, 40, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 1.5rem;
-    box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
-  }
-
-  .rp-subcard {
-    background-color: rgba(22, 27, 51, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 1.25rem;
-  }
-}
-
-/* Custom sleek dark-mode range slider */
+/* Custom sleek range slider */
 input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
   height: 6px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--rp-track);
   accent-color: #5264FF;
   cursor: pointer;
 }
@@ -74,7 +108,7 @@ input[type='range']::-webkit-slider-thumb {
   border-radius: 9999px;
   background: #FFFFFF;
   border: 3px solid #5264FF;
-  box-shadow: 0 0 12px rgba(82, 100, 255, 0.65);
+  box-shadow: 0 0 12px rgba(82, 100, 255, 0.55);
   transition: transform 0.12s ease;
 }
 
@@ -88,6 +122,6 @@ input[type='range']::-moz-range-thumb {
   border-radius: 9999px;
   background: #FFFFFF;
   border: 3px solid #5264FF;
-  box-shadow: 0 0 12px rgba(82, 100, 255, 0.65);
+  box-shadow: 0 0 12px rgba(82, 100, 255, 0.55);
   transition: transform 0.12s ease;
 }

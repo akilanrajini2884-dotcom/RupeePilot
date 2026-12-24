@@ -1,29 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Bot,
+  Camera,
   MessageCircle,
+  Mic,
   RotateCcw,
   SendHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
 import { API_BASE_URL, sendAgentMessage } from '../api/client';
+import { useLanguage } from '../context/LanguageContext';
 
-const WELCOME_MESSAGE = {
-  id: 'buddy-welcome',
-  sender: 'agent',
-  text: 'Hi! I am Buddy, your AI Finance Assistant. Ask me anything about your spending, UPI leaks, SIPs, EMI, or taxes!',
-};
+export default function FloatingBuddyChat({ userName = 'Friend', onOpenCapture }) {
+  const { language } = useLanguage();
+  const welcomeMessage = {
+    id: 'buddy-welcome',
+    sender: 'agent',
+    text: `Hii ${userName}! I'm Buddy, your finance partner. Talk to me in any language — English, Tamil, Tanglish, Hindi & more!`,
+  };
 
-const MINI_PROMPTS = [
-  'Analyze my spending leaks',
-  'How to save ₹5,000?',
-  'Suggest a SIP split',
-];
-
-export default function FloatingBuddyChat() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState([WELCOME_MESSAGE]);
+  const [messages, setMessages] = useState([welcomeMessage]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
 
@@ -37,23 +35,13 @@ export default function FloatingBuddyChat() {
     }
   }, [isOpen, messages, sending]);
 
-  const handleClearChat = () => {
-    if (sending) return;
-    setMessages([WELCOME_MESSAGE]);
-  };
-
   const handleSend = async (rawText) => {
     const trimmed = String(rawText ?? input).trim();
     if (!trimmed || sending) return;
 
-    const userMsg = {
-      id: `user-${Date.now()}`,
-      sender: 'user',
-      text: trimmed,
-    };
-
+    const userMsg = { id: `user-${Date.now()}`, sender: 'user', text: trimmed };
     const recentHistory = messages
-      .filter((m) => m.id !== WELCOME_MESSAGE.id && !m.isError && m.text)
+      .filter((m) => m.id !== 'buddy-welcome' && !m.isError && m.text)
       .slice(-10)
       .map((m) => ({
         role: m.sender === 'user' ? 'user' : 'assistant',
@@ -65,16 +53,13 @@ export default function FloatingBuddyChat() {
     setSending(true);
 
     try {
-      const res = await sendAgentMessage(trimmed, recentHistory);
-      const replyText =
-        res?.reply || 'Sorry, I received an empty response. Please try asking again.';
-
+      const res = await sendAgentMessage(trimmed, recentHistory, language);
       setMessages((prev) => [
         ...prev,
         {
           id: `buddy-${Date.now()}`,
           sender: 'agent',
-          text: replyText,
+          text: res?.reply || 'Hmm, I got an empty reply. Ask again!',
         },
       ]);
     } catch (err) {
@@ -85,7 +70,7 @@ export default function FloatingBuddyChat() {
           sender: 'agent',
           isError: true,
           text: err?.isOffline
-            ? `Unable to reach ${API_BASE_URL}/agent/chat right now. Please try again in a moment.`
+            ? `Unable to reach ${API_BASE_URL}/agent/chat right now.`
             : `Sorry, something went wrong: ${err.message}`,
         },
       ]);
@@ -94,21 +79,14 @@ export default function FloatingBuddyChat() {
     }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    handleSend(input);
-  };
-
   return (
     <>
-      {/* Floating Chat Popup Window */}
       {isOpen && (
         <div
           role="dialog"
-          aria-label="Buddy AI Finance Assistant"
-          className="fixed bottom-36 inset-x-4 sm:left-auto sm:right-4 lg:bottom-24 lg:right-6 z-50 sm:w-[368px] h-[62vh] max-h-[520px] rounded-3xl bg-[#111528] border border-white/[0.1] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden"
+          aria-label="Buddy AI Finance Partner"
+          className="fixed bottom-36 inset-x-4 sm:left-auto sm:right-4 lg:bottom-24 lg:right-6 z-50 sm:w-[372px] h-[62vh] max-h-[520px] rounded-3xl bg-rp-surface border border-rp-borderStrong shadow-2xl flex flex-col overflow-hidden"
         >
-          {/* Electric Indigo Header */}
           <div className="bg-gradient-to-r from-[#4B5EFF] to-[#6B7AFF] text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center shrink-0 relative">
@@ -117,23 +95,18 @@ export default function FloatingBuddyChat() {
               </div>
               <div className="min-w-0">
                 <h3 className="text-sm font-extrabold leading-tight flex items-center gap-1.5">
-                  Buddy
-                  <Sparkles className="w-3.5 h-3.5 text-white/90" />
+                  Buddy <Sparkles className="w-3.5 h-3.5" />
                 </h3>
-                <p className="text-[11px] text-white/85 font-medium truncate">
-                  AI Finance Assistant
-                </p>
+                <p className="text-[11px] text-white/85 truncate">Multilingual Finance Partner</p>
               </div>
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
-                onClick={handleClearChat}
-                disabled={sending}
+                onClick={() => !sending && setMessages([welcomeMessage])}
                 title="Clear chat"
-                aria-label="Clear chat"
-                className="p-2 rounded-full hover:bg-white/15 text-white/85 hover:text-white disabled:opacity-40 transition-colors"
+                className="p-2 rounded-full hover:bg-white/15 text-white/85 hover:text-white"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
@@ -141,30 +114,25 @@ export default function FloatingBuddyChat() {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 title="Close chat"
-                aria-label="Close chat"
-                className="p-2 rounded-full hover:bg-white/15 text-white/85 hover:text-white transition-colors"
+                className="p-2 rounded-full hover:bg-white/15 text-white/85 hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* Messages Area */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#111528]">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-rp-surface">
             {messages.map((msg) => {
               const isUser = msg.sender === 'user';
               return (
-                <div
-                  key={msg.id}
-                  className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
-                >
+                <div key={msg.id} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
                   <div
                     className={`max-w-[85%] px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
                       isUser
-                        ? 'bg-[#5264FF] text-white rounded-2xl rounded-br-md font-medium shadow-[0_6px_18px_-6px_rgba(82,100,255,0.65)]'
+                        ? 'bg-[#5264FF] text-white rounded-2xl rounded-br-md font-medium shadow-pill'
                         : msg.isError
-                        ? 'bg-[#FB7185]/15 text-[#FB7185] border border-[#FB7185]/30 rounded-2xl rounded-bl-md'
-                        : 'bg-[#1E2542] text-white border border-white/[0.06] rounded-2xl rounded-bl-md'
+                        ? 'bg-[#FB7185]/15 text-rp-coral border border-[#FB7185]/30 rounded-2xl rounded-bl-md'
+                        : 'bg-rp-bubble text-rp-text border border-rp-border rounded-2xl rounded-bl-md'
                     }`}
                   >
                     {msg.text}
@@ -173,53 +141,58 @@ export default function FloatingBuddyChat() {
               );
             })}
 
-            {messages.length === 1 && !sending && (
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {MINI_PROMPTS.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    onClick={() => handleSend(prompt)}
-                    className="px-3 py-1.5 rounded-full bg-[#161B33] hover:bg-[#5264FF]/20 border border-white/[0.08] hover:border-[#5264FF]/50 text-[11px] font-semibold text-[#94A3B8] hover:text-white transition-colors"
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-            )}
-
             {sending && (
               <div className="flex justify-start">
-                <div className="px-3.5 py-2.5 rounded-2xl rounded-bl-md bg-[#1E2542] border border-white/[0.06] text-[#94A3B8] text-xs inline-flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#6B7AFF] animate-bounce [animation-delay:-0.2s]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#6B7AFF] animate-bounce [animation-delay:-0.1s]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#6B7AFF] animate-bounce" />
-                  <span className="ml-1 font-medium">Buddy is typing...</span>
+                <div className="px-3.5 py-2.5 rounded-2xl rounded-bl-md bg-rp-bubble border border-rp-border text-rp-muted text-xs inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#5264FF] animate-bounce [animation-delay:-0.2s]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#5264FF] animate-bounce [animation-delay:-0.1s]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#5264FF] animate-bounce" />
+                  <span className="ml-1 font-medium">Buddy is thinking...</span>
                 </div>
               </div>
             )}
-
             <div ref={bottomRef} />
           </div>
 
-          {/* Input Bar */}
           <form
-            onSubmit={handleSubmit}
-            className="p-3 bg-[#0B0E1D] border-t border-white/[0.08] flex items-center gap-2 shrink-0"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSend(input);
+            }}
+            className="p-3 bg-rp-elevated border-t border-rp-border flex items-center gap-1.5 shrink-0"
           >
+            {onOpenCapture && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onOpenCapture('voice')}
+                  title="Voice log expense"
+                  className="w-8 h-8 rounded-full bg-rp-alt hover:bg-[#5264FF]/20 text-rp-muted hover:text-[#6B7AFF] flex items-center justify-center shrink-0"
+                >
+                  <Mic className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenCapture('receipt')}
+                  title="Scan receipt"
+                  className="w-8 h-8 rounded-full bg-rp-alt hover:bg-[#5264FF]/20 text-rp-muted hover:text-[#6B7AFF] flex items-center justify-center shrink-0"
+                >
+                  <Camera className="w-4 h-4" />
+                </button>
+              </>
+            )}
             <input
               ref={inputRef}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask Buddy anything..."
-              className="flex-1 rounded-full bg-[#161B33] border border-white/[0.1] px-4 py-2 text-xs text-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#5264FF]"
+              placeholder="Chat in any language..."
+              className="flex-1 min-w-0 rounded-full bg-rp-input border border-rp-borderStrong px-3.5 py-2 text-xs text-rp-text placeholder:text-rp-subtle focus:outline-none focus:border-[#5264FF]"
             />
             <button
               type="submit"
               disabled={!input.trim() || sending}
-              aria-label="Send message"
-              className="w-9 h-9 rounded-full bg-[#5264FF] hover:bg-[#4355EE] disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 shadow-pill transition-colors"
+              className="w-9 h-9 rounded-full bg-[#5264FF] hover:bg-[#4355EE] disabled:opacity-40 text-white flex items-center justify-center shrink-0 shadow-pill"
             >
               <SendHorizontal className="w-4 h-4" />
             </button>
@@ -227,12 +200,11 @@ export default function FloatingBuddyChat() {
         </div>
       )}
 
-      {/* Floating Action Button */}
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? 'Close Buddy chat' : 'Open Buddy AI chat'}
-        className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-50 w-14 h-14 rounded-full bg-[#5264FF] hover:bg-[#4355EE] text-white shadow-[0_12px_32px_-6px_rgba(82,100,255,0.75)] hover:scale-105 active:scale-95 transition-all flex items-center justify-center border border-white/15"
+        className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-50 w-14 h-14 rounded-full bg-[#5264FF] hover:bg-[#4355EE] text-white shadow-[0_12px_32px_-6px_rgba(82,100,255,0.7)] hover:scale-105 active:scale-95 transition-all flex items-center justify-center border border-white/15"
       >
         {isOpen ? (
           <X className="w-6 h-6" />

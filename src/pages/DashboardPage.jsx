@@ -1,30 +1,35 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowDownLeft,
   ArrowRight,
   ArrowUpRight,
   BotMessageSquare,
+  Camera,
+  Car,
+  CreditCard,
   Eye,
   EyeOff,
-  Plus,
-  Sliders,
-  Sparkles,
-  AlertTriangle,
-  Wallet,
-  ShieldCheck,
-  Utensils,
-  Home,
-  ShoppingBag,
   Fuel,
+  Home,
+  Mic,
+  Percent,
+  Plus,
+  ShoppingBag,
+  Sliders,
   Smartphone,
-  TrendingUp,
+  Sparkles,
   Target,
+  TrendingUp,
+  Utensils,
+  Wallet,
 } from 'lucide-react';
 import DotMatrixChart from '../components/charts/DotMatrixChart';
 import CashflowBarChart from '../components/charts/CashflowBarChart';
 import DonutChart from '../components/charts/DonutChart';
 import BudgetSettingsModal from '../components/BudgetSettingsModal';
 import { ErrorBanner, LoadingState } from '../components/BackendStatusBanner';
+import { useLanguage } from '../context/LanguageContext';
 import { formatCompactINR, formatINR } from '../utils/formatINR';
 
 const CATEGORY_COLORS = [
@@ -39,47 +44,21 @@ const CATEGORY_COLORS = [
 ];
 
 const GOAL_BAR_COLORS = [
-  { bar: '#4ADE80', text: 'text-[#4ADE80]', bg: 'bg-[#4ADE80]/15' },
+  { bar: '#4ADE80', text: 'text-rp-green', bg: 'bg-[#4ADE80]/15' },
   { bar: '#A78BFA', text: 'text-[#A78BFA]', bg: 'bg-[#A78BFA]/15' },
-  { bar: '#FB7185', text: 'text-[#FB7185]', bg: 'bg-[#FB7185]/15' },
+  { bar: '#FB7185', text: 'text-rp-coral', bg: 'bg-[#FB7185]/15' },
   { bar: '#FACC15', text: 'text-[#FACC15]', bg: 'bg-[#FACC15]/15' },
 ];
-
-function formatMonthLabel(ym) {
-  const [year, month] = ym.split('-');
-  const date = new Date(Number(year), Number(month) - 1, 1);
-  if (Number.isNaN(date.getTime())) return ym;
-  return date.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
-}
-
-function getDateGroupLabel(dateStr) {
-  if (!dateStr) return 'Recent';
-  const today = new Date();
-  const todayIso = today.toISOString().slice(0, 10);
-  const yest = new Date(today);
-  yest.setDate(yest.getDate() - 1);
-  const yestIso = yest.toISOString().slice(0, 10);
-
-  if (dateStr === todayIso) return 'Today';
-  if (dateStr === yestIso) return 'Yesterday';
-
-  const parsed = new Date(`${dateStr}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return dateStr;
-  return parsed.toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-}
 
 function getCategoryIcon(category = '', isCredit = false) {
   if (isCredit) return TrendingUp;
   const c = category.toLowerCase();
   if (c.includes('food') || c.includes('swiggy') || c.includes('zomato')) return Utensils;
-  if (c.includes('rent') || c.includes('housing')) return Home;
+  if (c.includes('rent') || c.includes('house')) return Home;
   if (c.includes('shop') || c.includes('grocer')) return ShoppingBag;
-  if (c.includes('petrol') || c.includes('travel')) return Fuel;
-  if (c.includes('mobile') || c.includes('bill') || c.includes('upi')) return Smartphone;
+  if (c.includes('vehicle') || c.includes('petrol') || c.includes('fuel')) return Car;
+  if (c.includes('travel')) return Fuel;
+  if (c.includes('bill') || c.includes('upi')) return Smartphone;
   return Wallet;
 }
 
@@ -87,54 +66,38 @@ export default function DashboardPage({
   transactions,
   goals,
   budget,
+  analytics,
   loading,
   error,
   onRetry,
   onUpdateBudget,
   onNavigate,
   onQuickAddTransaction,
+  onOpenCapture,
 }) {
+  const { t } = useLanguage();
   const [budgetModalOpen, setBudgetModalOpen] = useState(false);
   const [hideBalance, setHideBalance] = useState(false);
-  const [chartView, setChartView] = useState('trend');
+  const [chartView, setChartView] = useState('bar');
 
   const metrics = useMemo(() => {
-    const totalBalance = transactions.reduce((sum, t) => sum + t.amount, 0);
+    const totalBalance = transactions.reduce((sum, txn) => sum + txn.amount, 0);
+    const sel = analytics?.selectedCycle;
 
-    const monthMap = {};
-    transactions.forEach((t) => {
-      const ym = (t.date || '').slice(0, 7) || 'Unknown';
-      if (!monthMap[ym]) {
-        monthMap[ym] = { ym, income: 0, expenses: 0 };
-      }
-      if (t.amount >= 0) monthMap[ym].income += t.amount;
-      else monthMap[ym].expenses += Math.abs(t.amount);
-    });
+    const monthlyIncome = sel?.income ?? 0;
+    const monthlySpend = sel?.spending ?? 0;
+    const monthlyNet = sel?.savings ?? monthlyIncome - monthlySpend;
+    const spendingPct =
+      sel?.spendingPct ?? (monthlyIncome > 0 ? Number(((monthlySpend / monthlyIncome) * 100).toFixed(1)) : 0);
+    const savingsPct =
+      sel?.savingsPct ?? (monthlyIncome > 0 ? Number(((Math.max(0, monthlyNet) / monthlyIncome) * 100).toFixed(1)) : 0);
+    const emiAmount = sel?.emi ?? Number(budget?.monthlyEmi || 0);
+    const maxSpendCategory = sel?.maxSpendCategory || '';
+    const maxSpendCategoryAmount = sel?.maxSpendCategoryAmount || 0;
+    const maxSpendItem = sel?.maxSpendItem || null;
 
-    const sortedMonths = Object.values(monthMap).sort((a, b) => a.ym.localeCompare(b.ym));
-    const activeMonth = sortedMonths[sortedMonths.length - 1] || {
-      ym: new Date().toISOString().slice(0, 7),
-      income: 0,
-      expenses: 0,
-    };
-
-    const monthlyIncome = activeMonth.income || Number(budget?.monthlyIncome ?? 0);
-    const monthlySpend = activeMonth.expenses;
-    const monthlyNet = monthlyIncome - monthlySpend;
-    const savingsRatePct =
-      monthlyIncome > 0
-        ? Number((((monthlyIncome - monthlySpend) / monthlyIncome) * 100).toFixed(1))
-        : 0;
-
-    const catTotals = {};
-    transactions
-      .filter((t) => t.amount < 0 && (t.date || '').startsWith(activeMonth.ym))
-      .forEach((t) => {
-        const cat = t.category || 'Other';
-        catTotals[cat] = (catTotals[cat] || 0) + Math.abs(t.amount);
-      });
-
-    const categoryItems = Object.entries(catTotals)
+    const rawTotals = sel?.rawCategoryTotals || {};
+    const categoryItems = Object.entries(rawTotals)
       .sort((a, b) => b[1] - a[1])
       .map(([name, value], idx) => ({
         id: name,
@@ -145,10 +108,10 @@ export default function DashboardPage({
 
     const dayTotals = {};
     transactions
-      .filter((t) => t.amount < 0)
-      .forEach((t) => {
-        const d = t.date || 'Unknown';
-        dayTotals[d] = (dayTotals[d] || 0) + Math.abs(t.amount);
+      .filter((txn) => txn.amount < 0)
+      .forEach((txn) => {
+        const d = txn.date || 'Unknown';
+        dayTotals[d] = (dayTotals[d] || 0) + Math.abs(txn.amount);
       });
 
     const trendItems = Object.entries(dayTotals)
@@ -159,114 +122,38 @@ export default function DashboardPage({
         const shortLabel = Number.isNaN(d.getTime())
           ? dateStr.slice(5)
           : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
-        return {
-          id: dateStr,
-          label: shortLabel,
-          shortLabel: shortLabel.split(' ')[0],
-          value,
-        };
+        return { id: dateStr, label: shortLabel, shortLabel: shortLabel.split(' ')[0], value };
       });
 
-    const emergencyGoal = goals.find((g) =>
-      `${g.title} ${g.category}`.toLowerCase().includes('emergency')
-    );
-    const efCurrent =
-      emergencyGoal?.currentAmount ?? Number(budget?.emergencyFundCurrent ?? 0);
-    const efTarget =
-      Number(budget?.emergencyFundTarget ?? emergencyGoal?.targetAmount ?? 300000);
-    const efPct = efTarget > 0 ? Math.min(100, Math.round((efCurrent / efTarget) * 100)) : 0;
-
-    const chartData = sortedMonths.slice(-6).map((m) => ({
-      month: formatMonthLabel(m.ym),
-      income: m.income,
-      expenses: m.expenses,
+    const barData = (analytics?.cycles || []).slice(-6).map((c) => ({
+      month: c.label,
+      income: c.income,
+      expenses: c.spending,
     }));
 
     return {
       totalBalance,
-      activeMonthLabel: formatMonthLabel(activeMonth.ym),
       monthlyIncome,
       monthlySpend,
       monthlyNet,
-      savingsRatePct,
+      spendingPct,
+      savingsPct,
+      emiAmount,
+      maxSpendCategory,
+      maxSpendCategoryAmount,
+      maxSpendItem,
       categoryItems,
       trendItems,
-      efCurrent,
-      efTarget,
-      efPct,
-      chartData,
+      barData,
+      cycleLabel: sel ? `${sel.startDate} → ${sel.endDate}` : 'Current Cycle',
     };
-  }, [transactions, goals, budget]);
-
-  const groupedRecent = useMemo(() => {
-    const groups = [];
-    const map = {};
-    transactions.slice(0, 6).forEach((txn) => {
-      const label = getDateGroupLabel(txn.date);
-      if (!map[label]) {
-        map[label] = { label, items: [] };
-        groups.push(map[label]);
-      }
-      map[label].items.push(txn);
-    });
-    return groups;
-  }, [transactions]);
-
-  const monthlyBudgetLimit = Number(
-    budget?.monthlyLimit ?? budget?.monthlyBudget ?? budget?.limit ?? 85000
-  );
-  const categoryLimits = budget?.categories || budget?.categoryLimits || {};
-
-  const smartInsights = useMemo(() => {
-    const list = [];
-    const topCat = metrics.categoryItems[0];
-    const totalSpend = metrics.monthlySpend || 1;
-
-    if (topCat) {
-      const share = Math.round((topCat.value / totalSpend) * 100);
-      const limit = Number(categoryLimits[topCat.name] || 0);
-      if (limit > 0 && topCat.value > limit) {
-        list.push({
-          id: 'top-over',
-          severity: 'coral',
-          title: `${topCat.name} over budget (${formatINR(topCat.value)} vs ${formatINR(limit)})`,
-          detail: `Exceeded by ${formatINR(topCat.value - limit)} (${share}% of ${metrics.activeMonthLabel} outflow).`,
-        });
-      } else {
-        list.push({
-          id: 'top-share',
-          severity: share >= 35 ? 'coral' : 'green',
-          title: `Top Spend: ${topCat.name} (${share}% share)`,
-          detail: `Spent ${formatINR(topCat.value)} in ${metrics.activeMonthLabel}. Review details in Expenses & UPI.`,
-        });
-      }
-    }
-
-    list.push({
-      id: 'savings-rate',
-      severity: metrics.savingsRatePct >= 30 ? 'green' : 'coral',
-      title: `Savings Rate: ${metrics.savingsRatePct}%`,
-      detail:
-        metrics.savingsRatePct >= 30
-          ? `Healthy ${formatINR(Math.max(0, metrics.monthlyNet))} monthly cushion ready for SIPs.`
-          : 'Trim top discretionary categories to push savings rate above 30%.',
-    });
-
-    list.push({
-      id: 'ef-check',
-      severity: metrics.efPct >= 80 ? 'green' : 'neutral',
-      title: `Emergency Fund ${metrics.efPct}% ready`,
-      detail: `${formatCompactINR(metrics.efCurrent)} saved of ${formatCompactINR(metrics.efTarget)} goal.`,
-    });
-
-    return list;
-  }, [metrics, categoryLimits]);
+  }, [transactions, budget, analytics]);
 
   if (loading && transactions.length === 0) {
     return (
       <div className="space-y-4">
         <ErrorBanner error={error} onRetry={onRetry} />
-        <LoadingState label="Fetching transactions, goals, and budget..." />
+        <LoadingState label="Loading your personal finance dashboard..." />
       </div>
     );
   }
@@ -277,175 +164,226 @@ export default function DashboardPage({
     <div className="space-y-6">
       <ErrorBanner error={error} onRetry={onRetry} />
 
-      {/* Top Row: Vibrant Electric Indigo Hero Balance Card + Quick Actions + Spending Trend Chart */}
+      {/* Top Hero Row */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         <div className="xl:col-span-5 flex flex-col gap-4">
-          {/* Hero Electric Indigo-Blue Balance Card */}
+          {/* Vibrant Electric Indigo Hero Balance Card */}
           <div className="rounded-3xl bg-gradient-to-br from-[#4B5EFF] to-[#6B7AFF] border border-white/15 shadow-hero p-6 text-white relative overflow-hidden">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-14 -top-14 w-48 h-48 rounded-full bg-white/15 blur-2xl"
             />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-10 -bottom-16 w-44 h-44 rounded-full bg-[#1A225A]/45 blur-2xl"
-            />
-
             <div className="relative flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold text-white border border-white/20 backdrop-blur-sm">
-                INR (₹) · {metrics.activeMonthLabel}
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold border border-white/20">
+                INR (₹) · {metrics.cycleLabel}
               </span>
               <button
                 type="button"
                 onClick={() => setHideBalance((prev) => !prev)}
-                className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center transition-colors"
-                aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
+                className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center"
+                aria-label="Toggle balance visibility"
               >
                 {hideBalance ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
 
-            <div className="relative my-6 flex items-end justify-between gap-4">
+            <div className="relative my-5 flex items-end justify-between gap-4">
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-white/80">Total Balance</p>
-                <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">
+                <p className="text-xs font-semibold text-white/80">{t('total_balance', 'Total Balance')}</p>
+                <p className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1">
                   {hideBalance ? '₹ •••••••' : formatINR(metrics.totalBalance)}
                 </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span
-                    className={`text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1.5 shadow-sm ${
-                      hideBalance
-                        ? 'bg-white/15 text-white'
-                        : metrics.monthlyNet >= 0
-                        ? 'bg-[#0B0E1D]/35 text-[#4ADE80] border border-[#4ADE80]/35'
-                        : 'bg-[#0B0E1D]/35 text-[#FB7185] border border-[#FB7185]/35'
-                    }`}
-                  >
-                    {hideBalance
-                      ? 'Balance hidden'
-                      : `${formatINR(metrics.monthlyNet, { showSign: true })} this month`}
-                  </span>
-                </div>
+                <span className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B0E1D]/30 text-xs font-bold text-[#4ADE80]">
+                  {hideBalance
+                    ? 'Hidden'
+                    : `${formatINR(metrics.monthlyNet, { showSign: true })} this cycle`}
+                </span>
               </div>
 
-              {/* Solid White Circular Action Arrow Button */}
               <button
                 type="button"
                 onClick={() => onNavigate('expenses')}
-                aria-label="Open expenses ledger"
-                title="View all transactions"
-                className="w-12 h-12 rounded-full bg-white hover:bg-[#F1F5F9] text-[#111528] shadow-lg flex items-center justify-center shrink-0 transition-transform hover:scale-105 active:scale-95"
+                title="View ledger"
+                className="w-12 h-12 rounded-full bg-white hover:bg-slate-100 text-[#111528] shadow-lg flex items-center justify-center shrink-0 hover:scale-105 transition-transform"
               >
                 <ArrowRight className="w-5 h-5 stroke-[2.5]" />
               </button>
             </div>
 
-            <p className="relative text-[11px] text-white/80 font-medium pt-3 border-t border-white/15">
-              Savings Rate <span className="font-bold text-white">{metrics.savingsRatePct}%</span> ·{' '}
-              {transactions.length} synced entries
+            <p className="relative text-[11px] text-white/85 pt-3 border-t border-white/15">
+              Savings <strong className="text-white">{metrics.savingsPct}%</strong> · Spending{' '}
+              <strong className="text-white">{metrics.spendingPct}%</strong> · {transactions.length} entries
             </p>
           </div>
 
-          {/* Quick Actions */}
-          <div className="grid grid-cols-3 gap-3">
+          {/* Quick Actions (incl. Voice Log & Bill Scan!) */}
+          <div className="grid grid-cols-5 gap-2">
             <button
               type="button"
               onClick={() => onQuickAddTransaction('income')}
-              className="rounded-3xl bg-[#111528] hover:bg-[#161B33] border border-white/[0.08] text-white shadow-soft py-3.5 px-2 flex flex-col items-center justify-center gap-2 transition-all hover:-translate-y-0.5"
+              className="rounded-2xl bg-rp-surface hover:bg-rp-alt border border-rp-border shadow-soft py-3 px-1 flex flex-col items-center gap-1.5 transition-all"
             >
-              <div className="w-9 h-9 rounded-full bg-[#4ADE80]/15 text-[#4ADE80] border border-[#4ADE80]/30 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-[#4ADE80]/15 text-rp-green flex items-center justify-center">
                 <ArrowDownLeft className="w-4 h-4" />
               </div>
-              <span className="text-xs font-bold">Add Income</span>
+              <span className="text-[10px] font-bold text-rp-text truncate">{t('add_income', 'Income')}</span>
             </button>
 
             <button
               type="button"
               onClick={() => onQuickAddTransaction('expense')}
-              className="rounded-3xl bg-[#5264FF] hover:bg-[#4355EE] border border-white/15 text-white shadow-pill py-3.5 px-2 flex flex-col items-center justify-center gap-2 transition-all hover:-translate-y-0.5"
+              className="rounded-2xl bg-[#5264FF] hover:bg-[#4355EE] text-white shadow-pill py-3 px-1 flex flex-col items-center gap-1.5 transition-all"
             >
-              <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
-                <ArrowUpRight className="w-4 h-4 text-white" />
+              <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                <ArrowUpRight className="w-4 h-4" />
               </div>
-              <span className="text-xs font-bold">Add Expense</span>
+              <span className="text-[10px] font-bold truncate">{t('add_expense', 'Expense')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenCapture('voice')}
+              className="rounded-2xl bg-rp-surface hover:bg-rp-alt border border-rp-border shadow-soft py-3 px-1 flex flex-col items-center gap-1.5"
+            >
+              <div className="w-8 h-8 rounded-full bg-[#5264FF]/15 text-[#6B7AFF] flex items-center justify-center">
+                <Mic className="w-4 h-4" />
+              </div>
+              <span className="text-[10px] font-bold text-rp-text truncate">{t('voice_log', 'Voice')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenCapture('receipt')}
+              className="rounded-2xl bg-rp-surface hover:bg-rp-alt border border-rp-border shadow-soft py-3 px-1 flex flex-col items-center gap-1.5"
+            >
+              <div className="w-8 h-8 rounded-full bg-[#A78BFA]/15 text-[#A78BFA] flex items-center justify-center">
+                <Camera className="w-4 h-4" />
+              </div>
+              <span className="text-[10px] font-bold text-rp-text truncate">{t('scan_bill', 'Scan')}</span>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('chat')}
-              className="rounded-3xl bg-[#111528] hover:bg-[#161B33] border border-white/[0.08] text-white shadow-soft py-3.5 px-2 flex flex-col items-center justify-center gap-2 transition-all hover:-translate-y-0.5"
+              className="rounded-2xl bg-rp-surface hover:bg-rp-alt border border-rp-border shadow-soft py-3 px-1 flex flex-col items-center gap-1.5"
             >
-              <div className="w-9 h-9 rounded-full bg-[#5264FF]/20 text-[#6B7AFF] border border-[#5264FF]/30 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-[#FACC15]/15 text-[#FACC15] flex items-center justify-center">
                 <BotMessageSquare className="w-4 h-4" />
               </div>
-              <span className="text-xs font-bold">Ask Buddy</span>
+              <span className="text-[10px] font-bold text-rp-text truncate">{t('ask_buddy', 'Buddy')}</span>
             </button>
           </div>
         </div>
 
-        {/* Right Column: Spending Trend / Monthly Cashflow Chart */}
-        <div className="xl:col-span-7 rounded-3xl bg-[#111528] border border-white/[0.08] shadow-soft p-6 flex flex-col justify-between">
+        {/* Right: Income vs Spending Bar Chart / Spending Trend */}
+        <div className="xl:col-span-7 rounded-3xl bg-rp-surface border border-rp-border shadow-soft p-6 flex flex-col justify-between">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div>
-              <h2 className="text-base font-bold text-white">
-                {chartView === 'trend' ? 'Spending Trend' : 'Income vs Expense'}
+              <h2 className="text-base font-bold text-rp-text">
+                {chartView === 'bar'
+                  ? t('income_vs_expense', 'Income vs Spending')
+                  : t('spending_trend', 'Spending Trend')}
               </h2>
-              <p className="text-xs text-[#94A3B8] mt-0.5">
-                {chartView === 'trend'
-                  ? 'Tap or hover any point to inspect daily ₹ spend'
-                  : 'Monthly inflow vs outflow across synced records'}
+              <p className="text-xs text-rp-muted mt-0.5">
+                {chartView === 'bar'
+                  ? 'Salary-day cycle comparison across recent months'
+                  : 'Daily ₹ spending trend'}
               </p>
             </div>
-
-            <div className="inline-flex items-center p-1 rounded-full bg-[#161B33] border border-white/[0.08]">
+            <div className="inline-flex items-center p-1 rounded-full bg-rp-alt border border-rp-border">
+              <button
+                type="button"
+                onClick={() => setChartView('bar')}
+                className={`px-3.5 py-1 rounded-full text-xs font-semibold ${
+                  chartView === 'bar' ? 'bg-[#5264FF] text-white shadow-pill' : 'text-rp-muted hover:text-rp-text'
+                }`}
+              >
+                Bar Chart
+              </button>
               <button
                 type="button"
                 onClick={() => setChartView('trend')}
-                className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-colors ${
-                  chartView === 'trend'
-                    ? 'bg-[#5264FF] text-white shadow-pill'
-                    : 'text-[#94A3B8] hover:text-white'
+                className={`px-3.5 py-1 rounded-full text-xs font-semibold ${
+                  chartView === 'trend' ? 'bg-[#5264FF] text-white shadow-pill' : 'text-rp-muted hover:text-rp-text'
                 }`}
               >
                 Trend
               </button>
-              <button
-                type="button"
-                onClick={() => setChartView('cashflow')}
-                className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-colors ${
-                  chartView === 'cashflow'
-                    ? 'bg-[#5264FF] text-white shadow-pill'
-                    : 'text-[#94A3B8] hover:text-white'
-                }`}
-              >
-                Monthly
-              </button>
             </div>
           </div>
 
-          {chartView === 'trend' ? (
-            <DotMatrixChart items={metrics.trendItems} valueLabel="Total Spend" />
+          {chartView === 'bar' ? (
+            <CashflowBarChart data={metrics.barData} />
           ) : (
-            <CashflowBarChart data={metrics.chartData} />
+            <DotMatrixChart items={metrics.trendItems} valueLabel="Total Spend" />
           )}
         </div>
       </div>
 
-      {/* Savings / Goals Grid */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-white">Savings &amp; Goals</h2>
-            {goals.length > 0 && (
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#161B33] border border-white/[0.08] text-[#94A3B8]">
-                {goals.length}
-              </span>
+      {/* Key Percentages & Max Spending Highlight Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-3xl bg-rp-surface border border-rp-border shadow-soft p-5 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs text-rp-muted font-semibold">{t('emi_label', 'Monthly EMI')}</p>
+            <p className="text-xl font-extrabold text-rp-text mt-0.5">{formatINR(metrics.emiAmount)}</p>
+          </div>
+          <div className="p-2.5 rounded-2xl bg-[#A78BFA]/15 text-[#A78BFA]">
+            <CreditCard className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="rounded-3xl bg-rp-surface border border-rp-border shadow-soft p-5 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs text-rp-muted font-semibold">{t('spending_pct', 'Spending %')}</p>
+            <p className="text-xl font-extrabold text-rp-coral mt-0.5">{metrics.spendingPct}%</p>
+          </div>
+          <div className="p-2.5 rounded-2xl bg-[#FB7185]/15 text-rp-coral">
+            <Percent className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="rounded-3xl bg-rp-surface border border-rp-border shadow-soft p-5 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs text-rp-muted font-semibold">{t('savings_rate', 'Savings %')}</p>
+            <p className="text-xl font-extrabold text-rp-green mt-0.5">{metrics.savingsPct}%</p>
+          </div>
+          <div className="p-2.5 rounded-2xl bg-[#4ADE80]/15 text-rp-green">
+            <Sparkles className="w-5 h-5" />
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('analytics')}
+          className="text-left rounded-3xl bg-rp-surface hover:bg-rp-alt border border-[#FB7185]/35 shadow-soft p-5 flex items-center justify-between gap-3 transition-colors"
+        >
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold text-rp-coral uppercase tracking-wider">
+              {t('max_spend', 'Max Spend')}
+            </p>
+            <p className="text-base font-extrabold text-rp-text truncate mt-0.5">
+              {metrics.maxSpendCategory || 'None yet'}
+            </p>
+            {metrics.maxSpendCategoryAmount > 0 && (
+              <p className="text-xs text-rp-muted font-semibold">
+                {formatINR(metrics.maxSpendCategoryAmount)}
+              </p>
             )}
           </div>
+          <div className="p-2.5 rounded-2xl bg-[#FB7185]/15 text-rp-coral shrink-0">
+            <AlertTriangle className="w-5 h-5" />
+          </div>
+        </button>
+      </div>
+
+      {/* Savings & Goals Grid */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-base font-bold text-rp-text">Life Savings &amp; Goals</h2>
           <button
             type="button"
-            onClick={() => onNavigate('goals')}
-            className="px-3.5 py-1 rounded-full bg-[#111528] hover:bg-[#1E2542] border border-white/[0.08] text-xs font-semibold text-[#6B7AFF] hover:text-white transition-colors"
+            onClick={() => onNavigate('savings')}
+            className="px-3.5 py-1 rounded-full bg-rp-surface border border-rp-border text-xs font-semibold text-[#6B7AFF]"
           >
             See All
           </button>
@@ -454,49 +392,36 @@ export default function DashboardPage({
         {displayedGoals.length === 0 ? (
           <button
             type="button"
-            onClick={() => onNavigate('goals')}
-            className="w-full rounded-3xl bg-[#111528] hover:bg-[#161B33] border border-dashed border-white/[0.14] p-6 text-center flex items-center justify-center gap-2 text-xs text-[#94A3B8] hover:text-white transition-colors"
+            onClick={() => onNavigate('savings')}
+            className="w-full rounded-3xl bg-rp-surface hover:bg-rp-alt border border-dashed border-rp-borderStrong p-6 text-xs text-rp-muted flex items-center justify-center gap-2"
           >
             <Target className="w-4 h-4 text-[#6B7AFF]" />
-            <span>No goals yet — tap here to create your first savings milestone.</span>
+            Fresh start! Set up Future Scope, Gold, House Loan, Marriage, or Education savings goals.
           </button>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {displayedGoals.map((goal, idx) => {
               const accent = GOAL_BAR_COLORS[idx % GOAL_BAR_COLORS.length];
-              const pct =
-                goal.targetAmount > 0
-                  ? Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100))
-                  : 0;
+              const pct = goal.targetAmount > 0 ? Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100)) : 0;
               return (
                 <button
                   key={goal.id}
                   type="button"
-                  onClick={() => onNavigate('goals')}
-                  className="text-left rounded-3xl bg-[#111528] hover:bg-[#161B33] border border-white/[0.08] shadow-soft p-5 space-y-3 transition-all hover:-translate-y-0.5"
+                  onClick={() => onNavigate('savings')}
+                  className="text-left rounded-3xl bg-rp-surface hover:bg-rp-alt border border-rp-border shadow-soft p-5 space-y-2.5"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`w-8 h-8 rounded-full flex items-center justify-center ${accent.bg} ${accent.text}`}
-                    >
+                  <div className="flex items-center justify-between">
+                    <span className={`w-8 h-8 rounded-full flex items-center justify-center ${accent.bg} ${accent.text}`}>
                       <Target className="w-4 h-4" />
                     </span>
                     <span className={`text-xs font-extrabold ${accent.text}`}>{pct}%</span>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-white truncate">{goal.title}</p>
-                    <p className="text-xs font-semibold text-[#94A3B8] mt-0.5">
-                      {formatCompactINR(goal.currentAmount)}{' '}
-                      <span className="text-[#64748B]">
-                        / {formatCompactINR(goal.targetAmount)}
-                      </span>
-                    </p>
-                  </div>
-                  <div className="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-300"
-                      style={{ width: `${pct}%`, backgroundColor: accent.bar }}
-                    />
+                  <p className="text-sm font-bold text-rp-text truncate">{goal.title}</p>
+                  <p className="text-xs text-rp-muted">
+                    {formatCompactINR(goal.currentAmount)} / {formatCompactINR(goal.targetAmount)}
+                  </p>
+                  <div className="w-full h-1.5 rounded-full bg-rp-track overflow-hidden">
+                    <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: accent.bar }} />
                   </div>
                 </button>
               );
@@ -505,234 +430,93 @@ export default function DashboardPage({
         )}
       </div>
 
-      {/* Summary / Budget Bento Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-3xl bg-[#111528] border border-white/[0.08] shadow-soft p-5 flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between">
-            <div className="w-10 h-10 rounded-full bg-[#4ADE80]/15 border border-[#4ADE80]/30 text-[#4ADE80] flex items-center justify-center font-bold text-sm">
-              ₹
-            </div>
-            <span className="text-[11px] font-semibold text-[#4ADE80] bg-[#4ADE80]/15 px-2.5 py-0.5 rounded-full">
-              Inflow
-            </span>
-          </div>
-          <div>
-            <p className="text-xs text-[#94A3B8] font-medium">Monthly Income</p>
-            <p className="text-xl font-extrabold text-white mt-0.5">
-              {formatINR(metrics.monthlyIncome)}
-            </p>
-          </div>
-        </div>
-
-        <div className="rounded-3xl bg-[#111528] border border-white/[0.08] shadow-soft p-5 flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between">
-            <div className="w-10 h-10 rounded-full bg-[#FB7185]/15 border border-[#FB7185]/30 text-[#FB7185] flex items-center justify-center font-bold text-sm">
-              ₹
-            </div>
-            <span
-              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
-                metrics.monthlySpend > monthlyBudgetLimit
-                  ? 'bg-[#FB7185]/15 text-[#FB7185]'
-                  : 'bg-[#4ADE80]/15 text-[#4ADE80]'
-              }`}
-            >
-              {metrics.monthlySpend > monthlyBudgetLimit ? 'Over Limit' : 'On Budget'}
-            </span>
-          </div>
-          <div>
-            <p className="text-xs text-[#94A3B8] font-medium">Monthly Spend / Limit</p>
-            <p className="text-xl font-extrabold text-white mt-0.5">
-              {formatCompactINR(metrics.monthlySpend)}{' '}
-              <span className="text-xs font-semibold text-[#94A3B8]">
-                / {formatCompactINR(monthlyBudgetLimit)}
-              </span>
-            </p>
-          </div>
-        </div>
-
-        <div className="rounded-3xl bg-[#111528] border border-white/[0.08] shadow-soft p-5 flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between">
-            <div className="w-10 h-10 rounded-full bg-[#4ADE80]/15 border border-[#4ADE80]/30 text-[#4ADE80] flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-extrabold text-[#4ADE80]">{metrics.efPct}%</span>
-          </div>
-          <div className="space-y-1.5">
-            <p className="text-xs text-[#94A3B8] font-medium">Emergency Fund</p>
-            <div className="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#4ADE80] transition-all duration-300"
-                style={{ width: `${metrics.efPct}%` }}
-              />
-            </div>
-            <p className="text-[11px] font-semibold text-white">
-              {formatCompactINR(metrics.efCurrent)}{' '}
-              <span className="text-[#94A3B8] font-normal">of {formatCompactINR(metrics.efTarget)}</span>
-            </p>
-          </div>
-        </div>
-
-        {/* Electric Indigo Edit Budget Card */}
-        <button
-          type="button"
-          onClick={() => setBudgetModalOpen(true)}
-          className="rounded-3xl bg-[#5264FF] hover:bg-[#4355EE] border border-white/15 text-white shadow-pill p-5 flex flex-col items-center justify-center gap-2 transition-all hover:-translate-y-0.5"
-        >
-          <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-            <Plus className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-sm font-bold">Edit Budget</span>
-          <span className="text-[11px] text-white/85 inline-flex items-center gap-1">
-            <Sliders className="w-3 h-3" /> Update limits &amp; target
-          </span>
-        </button>
-      </div>
-
-      {/* Latest Transactions Grouped by Date + Category Breakdown & Smart Insights */}
+      {/* Latest Transactions + Category Breakdown */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <div className="xl:col-span-6 space-y-3">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-base font-bold text-white">Latest Transactions</h2>
+            <h2 className="text-base font-bold text-rp-text">Latest Transactions</h2>
             <button
               type="button"
-              onClick={() => onNavigate('expenses')}
-              className="px-3.5 py-1 rounded-full bg-[#111528] hover:bg-[#1E2542] border border-white/[0.08] text-xs font-semibold text-[#6B7AFF] hover:text-white transition-colors"
+              onClick={() => setBudgetModalOpen(true)}
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-rp-surface border border-rp-border text-[11px] font-semibold text-rp-text"
             >
-              See All
+              <Sliders className="w-3 h-3 text-[#6B7AFF]" /> Budget
             </button>
           </div>
 
-          {groupedRecent.length === 0 ? (
-            <div className="rounded-3xl bg-[#111528] border border-white/[0.08] shadow-soft p-8 text-center text-xs text-[#94A3B8]">
-              No transactions found yet. Tap <strong className="text-white">Add Income</strong> or{' '}
-              <strong className="text-white">Add Expense</strong> above to get started.
+          {transactions.length === 0 ? (
+            <div className="rounded-3xl bg-rp-surface border border-rp-border shadow-soft p-8 text-center text-xs text-rp-muted space-y-3">
+              <p>Welcome! Your account starts fresh with ₹0 balance and no transactions.</p>
+              <button
+                type="button"
+                onClick={() => onQuickAddTransaction('income')}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#5264FF] text-white font-bold text-xs shadow-pill"
+              >
+                <Plus className="w-4 h-4" /> Log Your First Entry
+              </button>
             </div>
           ) : (
-            <div className="space-y-4">
-              {groupedRecent.map((group) => (
-                <div key={group.label} className="space-y-2">
-                  <p className="text-xs font-semibold text-[#94A3B8] px-1">{group.label}</p>
-                  <div className="space-y-2">
-                    {group.items.map((txn) => {
-                      const isCredit = txn.amount >= 0;
-                      const Icon = getCategoryIcon(txn.category, isCredit);
-                      return (
-                        <div
-                          key={txn.id}
-                          className="rounded-3xl bg-[#111528] hover:bg-[#161B33] border border-white/[0.08] shadow-soft px-4 py-3.5 flex items-center justify-between gap-3 transition-colors"
-                        >
-                          <div className="flex items-center gap-3.5 min-w-0">
-                            <div className="w-10 h-10 rounded-full bg-[#1E2542] border border-white/[0.06] text-white flex items-center justify-center shrink-0">
-                              <Icon className="w-4 h-4 stroke-[1.8]" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-sm font-bold text-white truncate">
-                                {txn.description}
-                              </p>
-                              <p className="text-[11px] text-[#94A3B8] truncate">
-                                {isCredit ? 'Received' : 'Paid'} · {txn.category}
-                              </p>
-                            </div>
-                          </div>
-
-                          <p
-                            className={`text-sm font-extrabold shrink-0 ${
-                              isCredit ? 'text-[#4ADE80]' : 'text-[#FB7185]'
-                            }`}
-                          >
-                            {formatINR(txn.amount, { showSign: true })}
-                          </p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="xl:col-span-6 space-y-5">
-          {/* Category Breakdown */}
-          <div className="rounded-3xl bg-[#111528] border border-white/[0.08] shadow-soft p-6">
-            <div className="flex items-start justify-between gap-2 mb-4">
-              <div>
-                <h2 className="text-base font-bold text-white">
-                  Category Breakdown ({metrics.activeMonthLabel})
-                </h2>
-                <p className="text-xs text-[#94A3B8] mt-0.5">
-                  Where your rupees went this month
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setBudgetModalOpen(true)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#161B33] hover:bg-[#1E2542] border border-white/[0.08] text-[11px] font-semibold text-white transition-colors"
-              >
-                <Sliders className="w-3 h-3 text-[#6B7AFF]" /> Edit Budget
-              </button>
-            </div>
-
-            {metrics.categoryItems.length > 0 ? (
-              <DonutChart
-                items={metrics.categoryItems}
-                centerLabel={metrics.activeMonthLabel}
-              />
-            ) : (
-              <div className="h-[180px] flex items-center justify-center rounded-2xl bg-[#161B33]/60 border border-white/[0.06] text-xs text-[#94A3B8]">
-                No expense entries in {metrics.activeMonthLabel} yet.
-              </div>
-            )}
-          </div>
-
-          {/* Smart Insights */}
-          <div className="rounded-3xl bg-[#111528] border border-white/[0.08] shadow-soft p-6 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-2xl bg-[#5264FF]/20 text-[#6B7AFF] border border-[#5264FF]/30">
-                  <Sparkles className="w-4 h-4" />
-                </div>
-                <h2 className="text-base font-bold text-white">Smart Insights</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('chat')}
-                className="px-3.5 py-1.5 rounded-full bg-[#5264FF] hover:bg-[#4355EE] text-xs font-semibold text-white shadow-pill transition-colors"
-              >
-                Ask Buddy
-              </button>
-            </div>
-
-            <div className="space-y-2.5">
-              {smartInsights.map((item) => {
-                const style =
-                  item.severity === 'coral'
-                    ? 'bg-[#FB7185]/10 border-[#FB7185]/25'
-                    : item.severity === 'green'
-                    ? 'bg-[#4ADE80]/10 border-[#4ADE80]/25'
-                    : 'bg-[#161B33] border-white/[0.08]';
-                const iconTone =
-                  item.severity === 'coral'
-                    ? 'text-[#FB7185]'
-                    : item.severity === 'green'
-                    ? 'text-[#4ADE80]'
-                    : 'text-[#6B7AFF]';
-
+            <div className="space-y-2">
+              {transactions.slice(0, 6).map((txn) => {
+                const isCredit = txn.amount >= 0;
+                const Icon = getCategoryIcon(txn.category, isCredit);
+                const isMaxItem = metrics.maxSpendItem && txn.id === metrics.maxSpendItem.id && !isCredit;
                 return (
                   <div
-                    key={item.id}
-                    className={`rounded-2xl border p-3.5 flex items-start gap-2.5 ${style}`}
+                    key={txn.id}
+                    className={`rounded-3xl bg-rp-surface border px-4 py-3.5 flex items-center justify-between gap-3 shadow-soft ${
+                      isMaxItem ? 'border-[#FB7185]/60' : 'border-rp-border'
+                    }`}
                   >
-                    <AlertTriangle className={`w-4 h-4 shrink-0 mt-0.5 ${iconTone}`} />
-                    <div>
-                      <p className="text-xs font-bold text-white">{item.title}</p>
-                      <p className="text-[11px] text-[#94A3B8] mt-0.5">{item.detail}</p>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-rp-bubble text-rp-text flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-sm font-bold text-rp-text truncate">{txn.description}</p>
+                          {isMaxItem && (
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#FB7185]/15 text-rp-coral shrink-0">
+                              MAX
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-rp-muted truncate">
+                          {txn.date} · {txn.category}
+                        </p>
+                      </div>
                     </div>
+                    <p className={`text-sm font-extrabold shrink-0 ${isCredit ? 'text-rp-green' : 'text-rp-coral'}`}>
+                      {formatINR(txn.amount, { showSign: true })}
+                    </p>
                   </div>
                 );
               })}
             </div>
+          )}
+        </div>
+
+        <div className="xl:col-span-6 rounded-3xl bg-rp-surface border border-rp-border shadow-soft p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-rp-text">Category Breakdown</h2>
+              <p className="text-xs text-rp-muted">Selected salary cycle spending</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('analytics')}
+              className="px-3.5 py-1 rounded-full bg-rp-alt border border-rp-border text-[11px] font-semibold text-[#6B7AFF]"
+            >
+              Full Report
+            </button>
           </div>
+          {metrics.categoryItems.length > 0 ? (
+            <DonutChart items={metrics.categoryItems} centerLabel="Cycle Spend" />
+          ) : (
+            <div className="h-[190px] flex items-center justify-center rounded-2xl bg-rp-alt border border-rp-border text-xs text-rp-muted">
+              No spending logged in this cycle yet.
+            </div>
+          )}
         </div>
       </div>
 
@@ -740,9 +524,9 @@ export default function DashboardPage({
         isOpen={budgetModalOpen}
         onClose={() => setBudgetModalOpen(false)}
         budget={budget}
-        defaultIncome={metrics.monthlyIncome || 150000}
-        defaultLimit={monthlyBudgetLimit}
-        defaultEmergencyTarget={metrics.efTarget}
+        defaultIncome={metrics.monthlyIncome}
+        defaultLimit={Number(budget?.monthlyLimit || 0)}
+        defaultEmergencyTarget={Number(budget?.emergencyFundTarget || 0)}
         onSave={onUpdateBudget}
       />
     </div>
