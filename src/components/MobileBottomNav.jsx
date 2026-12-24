@@ -18,7 +18,7 @@ export default function MobileBottomNav({ activePage, onSelectPage, onOpenMore }
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed bottom-0 inset-x-0 z-40 lg:hidden backdrop-blur-xl border-t border-rp-border px-2 py-1.5 shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.28)]"
+      className="fixed bottom-0 inset-x-0 z-40 lg:hidden backdrop-blur-xl border-t border-rp-border px-2 py-1.5 shadow-[0_-8px_24px_-12px_rgba(17,45,31,0.18)]"
       style={{ backgroundColor: 'var(--rp-header-bg)' }}
     >
       <div className="max-w-lg mx-auto grid grid-cols-5 gap-1">
@@ -36,12 +36,12 @@ export default function MobileBottomNav({ activePage, onSelectPage, onOpenMore }
             >
               <span
                 className={`p-1.5 rounded-full transition-all ${
-                  isActive ? 'bg-[#5264FF] text-white shadow-pill' : ''
+                  isActive ? 'bg-[#112D1F] text-[#C69A3A] shadow-pill' : ''
                 }`}
               >
                 <Icon className="w-5 h-5 stroke-[1.8]" />
               </span>
-              <span className={`text-[10px] mt-0.5 ${isActive ? 'font-bold text-[#6B7AFF]' : 'font-medium'}`}>
+              <span className={`text-[10px] mt-0.5 ${isActive ? 'font-bold text-[#C69A3A]' : 'font-medium'}`}>
                 {item.label}
               </span>
             </button>

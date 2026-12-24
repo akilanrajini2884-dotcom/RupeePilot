@@ -53,37 +53,33 @@ export default function BudgetSettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#112D1F]/65 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="w-full max-w-md rounded-3xl bg-rp-surface border border-rp-borderStrong shadow-2xl overflow-hidden"
+        className="w-full max-w-md rounded-2xl bg-rp-surface border border-rp-border shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-rp-border flex items-center justify-between">
+        <div className="px-6 py-4 bg-[#112D1F] text-white border-b border-[#25412E] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#5264FF]/15 text-[#5264FF]">
+            <div className="p-2 rounded-xl bg-[#25412E] text-[#C69A3A]">
               <Sliders className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-rp-text">Edit Budget Settings</h3>
-              <p className="text-[11px] text-rp-muted">Saved privately to your account</p>
+              <h3 className="text-sm font-bold text-white">Edit Budget Settings</h3>
+              <p className="text-[11px] text-[#E8ECDF]/75">Saved privately to your account</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-full text-rp-muted hover:text-rp-text"
-          >
+          <button type="button" onClick={onClose} className="p-2 rounded-full text-[#E8ECDF] hover:bg-[#25412E]">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="rounded-2xl bg-[#FB7185]/12 border border-[#FB7185]/35 px-3.5 py-2.5 text-xs text-rp-coral flex items-center gap-2">
+            <div className="rounded-xl bg-rp-blush border border-[#A95A42]/35 px-3.5 py-2.5 text-xs text-rp-coral flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -103,7 +99,7 @@ export default function BudgetSettingsModal({
                 step="100"
                 value={f.val}
                 onChange={(e) => f.set(e.target.value)}
-                className="w-full rounded-2xl bg-rp-input border border-rp-borderStrong px-4 py-2.5 text-sm font-medium text-rp-text focus:outline-none focus:border-[#5264FF]"
+                className="w-full rounded-xl bg-rp-input border border-rp-borderStrong px-4 py-2.5 text-sm font-medium text-rp-text focus:outline-none focus:border-[#C69A3A]"
               />
               <p className="text-[11px] text-rp-muted mt-0.5">{formatINR(Number(f.val) || 0)}</p>
             </div>
@@ -113,16 +109,16 @@ export default function BudgetSettingsModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-full bg-rp-alt border border-rp-border text-xs font-semibold text-rp-text"
+              className="px-4 py-2.5 rounded-full bg-rp-surface border border-rp-border text-xs font-semibold text-rp-text hover:bg-rp-alt"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#5264FF] hover:bg-[#4355EE] disabled:opacity-50 text-white font-semibold text-xs shadow-pill"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#112D1F] hover:bg-[#1A3627] disabled:opacity-50 text-white font-semibold text-xs shadow-pill border border-[#25412E]"
             >
-              {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+              {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5 text-[#C69A3A]" />}
               {saving ? 'Saving...' : 'Save Budget'}
             </button>
           </div>

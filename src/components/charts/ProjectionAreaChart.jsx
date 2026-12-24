@@ -43,23 +43,23 @@ export default function ProjectionAreaChart({ baselinePoints, simulatedPoints })
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex flex-wrap items-center gap-4 text-xs text-rp-muted font-medium">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-0.5 bg-[#5264FF] inline-block" />
+            <span className="w-3 h-0.5 bg-[#C69A3A] inline-block" />
             Simulated Plan
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-0.5 bg-[#4ADE80] inline-block" />
+            <span className="w-3 h-0.5 bg-[#789474] inline-block" />
             Flat 0% Step-Up
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-0.5 border-t border-dashed border-rp-muted inline-block" />
+            <span className="w-3 h-0.5 border-t border-dashed border-[#6B7168] inline-block" />
             Total Invested
           </span>
         </div>
 
         {activeSim && activeBase && (
-          <div className="text-xs bg-rp-alt border border-rp-borderStrong rounded-full px-3.5 py-1 flex flex-wrap items-center gap-3 shadow-soft">
+          <div className="text-xs bg-rp-sand border border-rp-borderStrong rounded-full px-3.5 py-1 flex flex-wrap items-center gap-3 shadow-soft">
             <span className="font-bold text-rp-text">{activeSim.label}:</span>
-            <span className="text-[#6B7AFF] font-bold">{formatCompactINR(activeSim.corpus)}</span>
+            <span className="text-[#C69A3A] font-bold">{formatCompactINR(activeSim.corpus)}</span>
             <span className="text-rp-green font-semibold">Base {formatCompactINR(activeBase.corpus)}</span>
           </div>
         )}
@@ -67,9 +67,9 @@ export default function ProjectionAreaChart({ baselinePoints, simulatedPoints })
 
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto overflow-visible select-none" role="img" aria-label="Wealth projection comparison chart">
         <defs>
-          <linearGradient id="simGradIndigo" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#5264FF" stopOpacity="0.42" />
-            <stop offset="100%" stopColor="#5264FF" stopOpacity="0" />
+          <linearGradient id="simGradGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#C69A3A" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="#789474" stopOpacity="0.02" />
           </linearGradient>
         </defs>
 
@@ -85,18 +85,17 @@ export default function ProjectionAreaChart({ baselinePoints, simulatedPoints })
           );
         })}
 
-        <path d={simArea} fill="url(#simGradIndigo)" />
-        <path d={investedLine} fill="none" style={{ stroke: 'var(--rp-muted)' }} strokeWidth="1.75" strokeDasharray="5 5" opacity="0.7" />
-        <path d={baseLine} fill="none" stroke="#4ADE80" strokeWidth="2.25" opacity="0.92" />
-        <path d={simLine} fill="none" stroke="#5264FF" strokeWidth="5.2" strokeLinecap="round" opacity="0.28" />
-        <path d={simLine} fill="none" stroke="#6B7AFF" strokeWidth="2.6" strokeLinecap="round" />
+        <path d={simArea} fill="url(#simGradGold)" />
+        <path d={investedLine} fill="none" stroke="#6B7168" strokeWidth="1.75" strokeDasharray="5 5" opacity="0.7" />
+        <path d={baseLine} fill="none" stroke="#789474" strokeWidth="2.4" opacity="0.95" />
+        <path d={simLine} fill="none" stroke="#C69A3A" strokeWidth="3" strokeLinecap="round" />
 
         {activeSim && (
           <g>
             <line x1={xScale(activeIdx)} x2={xScale(activeIdx)} y1={pad.top} y2={pad.top + plotH} stroke="var(--rp-border-strong)" strokeDasharray="3 3" />
-            <circle cx={xScale(activeIdx)} cy={yScale(activeBase.corpus)} r={4.5} fill="#4ADE80" stroke="var(--rp-surface)" strokeWidth="2" />
-            <circle cx={xScale(activeIdx)} cy={yScale(activeSim.corpus)} r={9} fill="#5264FF" opacity="0.25" />
-            <circle cx={xScale(activeIdx)} cy={yScale(activeSim.corpus)} r={5.5} fill="#FFFFFF" stroke="#5264FF" strokeWidth="2.5" />
+            <circle cx={xScale(activeIdx)} cy={yScale(activeBase.corpus)} r={4.5} fill="#789474" stroke="var(--rp-surface)" strokeWidth="2" />
+            <circle cx={xScale(activeIdx)} cy={yScale(activeSim.corpus)} r={9} fill="#C69A3A" opacity="0.22" />
+            <circle cx={xScale(activeIdx)} cy={yScale(activeSim.corpus)} r={5.5} fill="#C69A3A" stroke="#FFFFFF" strokeWidth="2.2" />
           </g>
         )}
 

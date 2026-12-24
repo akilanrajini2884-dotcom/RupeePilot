@@ -15,7 +15,7 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
 
   if (!items || items.length === 0) {
     return (
-      <div className="h-[220px] flex items-center justify-center rounded-2xl bg-rp-alt border border-rp-border text-xs text-rp-muted">
+      <div className="h-[220px] flex items-center justify-center rounded-2xl bg-rp-sand border border-rp-border text-xs text-rp-muted">
         Add expenses to view your spending trend.
       </div>
     );
@@ -72,9 +72,9 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
     <div className="w-full select-none">
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto overflow-visible" role="img" aria-label="Spending trend chart">
         <defs>
-          <linearGradient id="spendingAreaIndigo" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#5264FF" stopOpacity="0.42" />
-            <stop offset="100%" stopColor="#5264FF" stopOpacity="0" />
+          <linearGradient id="spendingAreaForest" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#C69A3A" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="#789474" stopOpacity="0.02" />
           </linearGradient>
         </defs>
 
@@ -90,12 +90,11 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
           );
         })}
 
-        <path d={areaPath} fill="url(#spendingAreaIndigo)" />
-        <path d={linePath} fill="none" stroke="#5264FF" strokeWidth="5" strokeLinecap="round" opacity="0.28" />
-        <path d={linePath} fill="none" stroke="#6B7AFF" strokeWidth="2.6" strokeLinecap="round" />
+        <path d={areaPath} fill="url(#spendingAreaForest)" />
+        <path d={linePath} fill="none" stroke="#A95A42" strokeWidth="2.8" strokeLinecap="round" />
 
         {activePoint && (
-          <line x1={activePoint.x} x2={activePoint.x} y1={activePoint.y} y2={pad.top + plotH} stroke="#6B7AFF" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.6" />
+          <line x1={activePoint.x} x2={activePoint.x} y1={activePoint.y} y2={pad.top + plotH} stroke="#C69A3A" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.7" />
         )}
 
         {points.map((pt) => {
@@ -106,11 +105,11 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
               <rect x={Math.max(pad.left, pt.x - colW / 2)} y={pad.top - 10} width={colW} height={plotH + 38} fill="transparent" />
               {isActive ? (
                 <g>
-                  <circle cx={pt.x} cy={pt.y} r="9" fill="#5264FF" opacity="0.25" />
-                  <circle cx={pt.x} cy={pt.y} r="5" fill="#FFFFFF" stroke="#5264FF" strokeWidth="2.6" />
+                  <circle cx={pt.x} cy={pt.y} r="9" fill="#F8E4E2" opacity="0.85" />
+                  <circle cx={pt.x} cy={pt.y} r="5" fill="#A95A42" stroke="#FFFFFF" strokeWidth="2.2" />
                 </g>
               ) : (
-                <circle cx={pt.x} cy={pt.y} r="3" fill="#6B7AFF" opacity="0.7" />
+                <circle cx={pt.x} cy={pt.y} r="3.2" fill="#C69A3A" opacity="0.8" />
               )}
               {(showLabel || isActive) && (
                 <text x={pt.x} y={height - 8} textAnchor="middle" style={{ fill: isActive ? 'var(--rp-text)' : 'var(--rp-muted)' }} className={`text-[10px] ${isActive ? 'font-bold' : 'font-medium'}`}>
@@ -123,11 +122,11 @@ export default function DotMatrixChart({ items, valueLabel = 'Total Spend' }) {
 
         {activeItem && (
           <g transform={`translate(${tooltipX}, ${tooltipY})`} className="pointer-events-none">
-            <rect x="0" y="0" width={tooltipW} height={tooltipH} rx="14" style={{ fill: 'var(--rp-tooltip-bg)' }} stroke="#6B7AFF" strokeOpacity="0.6" strokeWidth="1" />
-            <text x="12" y="19" style={{ fill: 'var(--rp-text)' }} className="text-[13px] font-bold">
+            <rect x="0" y="0" width={tooltipW} height={tooltipH} rx="12" fill="#112D1F" stroke="#C69A3A" strokeWidth="1" />
+            <text x="12" y="19" fill="#FFFFFF" className="text-[13px] font-bold">
               {activeItem.value >= 100000 ? formatCompactINR(activeItem.value) : formatINR(activeItem.value)}
             </text>
-            <text x="12" y="34" style={{ fill: 'var(--rp-muted)' }} className="text-[10px] font-medium">
+            <text x="12" y="34" fill="#E8ECDF" className="text-[10px] font-medium">
               {activeItem.label} · {valueLabel}
             </text>
           </g>

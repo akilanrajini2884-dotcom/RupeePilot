@@ -35,7 +35,7 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
                 strokeWidth={isActive ? strokeWidth + 4 : strokeWidth}
                 strokeDasharray={`${Math.max(0, dashLength - 2)} ${circumference}`}
                 strokeDashoffset={dashOffset}
-                opacity={dimmed ? 0.3 : 1}
+                opacity={dimmed ? 0.35 : 1}
                 onMouseEnter={() => setActiveIdx(idx)}
                 onMouseLeave={() => setActiveIdx(null)}
                 className="cursor-pointer transition-all duration-150"
@@ -51,7 +51,7 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
           <span className="text-lg font-bold text-rp-text mt-0.5">
             {formatCompactINR(activeItem ? activeItem.value : total)}
           </span>
-          <span className="text-[11px] text-[#6B7AFF] font-semibold">
+          <span className="text-[11px] text-[#C69A3A] font-semibold">
             {activeItem ? `${((activeItem.value / total) * 100).toFixed(1)}%` : `${items.length} categories`}
           </span>
         </div>
@@ -66,8 +66,8 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
               key={item.id || item.name}
               onMouseEnter={() => setActiveIdx(idx)}
               onMouseLeave={() => setActiveIdx(null)}
-              className={`flex items-center justify-between gap-2 px-3 py-2 rounded-2xl cursor-pointer transition-colors ${
-                isActive ? 'bg-rp-bubble' : 'hover:bg-rp-alt'
+              className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl cursor-pointer transition-colors ${
+                isActive ? 'bg-rp-sand' : 'hover:bg-rp-sage/50'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">

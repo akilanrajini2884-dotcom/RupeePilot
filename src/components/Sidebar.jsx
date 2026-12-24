@@ -45,27 +45,27 @@ export default function Sidebar({
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-[#112D1F]/60 backdrop-blur-sm lg:hidden"
           onClick={onCloseMobile}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-rp-border backdrop-blur-xl transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#25412E] text-[#FEF8F5] transition-transform duration-200 lg:static lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         style={{ width: '264px', backgroundColor: 'var(--rp-sidebar-bg)' }}
       >
-        <div className="flex items-center justify-between px-5 py-5 border-b border-rp-border">
+        <div className="flex items-center justify-between px-5 py-5 border-b border-[#25412E]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#4B5EFF] to-[#6B7AFF] flex items-center justify-center text-white shadow-pill">
+            <div className="w-10 h-10 rounded-2xl bg-[#C69A3A] flex items-center justify-center text-white shadow-gold">
               <IndianRupee className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
-              <h1 className="text-base font-extrabold tracking-tight text-rp-text leading-none">
+              <h1 className="text-base font-extrabold tracking-tight text-white leading-none">
                 RupeePilot
               </h1>
-              <p className="text-[11px] text-rp-muted mt-1 font-medium">
+              <p className="text-[11px] text-[#E8ECDF]/75 mt-1 font-medium">
                 AI Wealth &amp; UPI Partner
               </p>
             </div>
@@ -73,7 +73,7 @@ export default function Sidebar({
           <button
             type="button"
             onClick={onCloseMobile}
-            className="lg:hidden p-1.5 rounded-full text-rp-muted hover:text-rp-text"
+            className="lg:hidden p-1.5 rounded-full text-[#E8ECDF]/80 hover:text-white hover:bg-[#25412E]"
             aria-label="Close navigation"
           >
             <X className="w-5 h-5" />
@@ -83,7 +83,7 @@ export default function Sidebar({
         <nav className="flex-1 px-3 py-4 space-y-4 overflow-y-auto">
           {groups.map((grp) => (
             <div key={grp} className="space-y-1">
-              <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-rp-subtle">
+              <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#789474]">
                 {grp}
               </p>
               {NAV_ITEMS.filter((i) => i.group === grp).map((item) => {
@@ -104,22 +104,22 @@ export default function Sidebar({
                       onSelectPage(item.id);
                       onCloseMobile();
                     }}
-                    className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-full text-xs font-semibold transition-all ${
+                    className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                       isActive
-                        ? 'bg-[#5264FF] text-white shadow-pill'
-                        : 'text-rp-muted hover:text-rp-text hover:bg-rp-alt'
+                        ? 'bg-[#25412E] text-white border border-[#C69A3A]/50 shadow-sm'
+                        : 'text-[#E8ECDF]/80 hover:text-white hover:bg-[#1A3627]'
                     }`}
                   >
                     <span className="flex items-center gap-3 min-w-0">
-                      <Icon className="w-4 h-4 shrink-0" />
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#C69A3A]' : 'text-[#789474]'}`} />
                       <span className="truncate">{t(item.labelKey, item.label)}</span>
                     </span>
                     {countBadge && (
                       <span
                         className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                           isActive
-                            ? 'bg-white/20 text-white'
-                            : 'bg-rp-alt text-rp-muted border border-rp-border'
+                            ? 'bg-[#C69A3A] text-white'
+                            : 'bg-[#1A3627] text-[#E8ECDF] border border-[#25412E]'
                         }`}
                       >
                         {countBadge}
@@ -132,11 +132,11 @@ export default function Sidebar({
           ))}
         </nav>
 
-        <div className="p-3 border-t border-rp-border">
+        <div className="p-3 border-t border-[#25412E]">
           <button
             type="button"
             onClick={onLogout}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-rp-alt hover:bg-[#FB7185]/15 hover:text-rp-coral border border-rp-border text-xs font-bold text-rp-muted transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1A3627] hover:bg-[#A95A42] border border-[#25412E] text-xs font-bold text-[#E8ECDF] hover:text-white transition-colors"
           >
             <LogOut className="w-4 h-4" />
             {t('logout', 'Log Out')}

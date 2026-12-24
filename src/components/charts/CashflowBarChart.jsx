@@ -6,7 +6,7 @@ export default function CashflowBarChart({ data }) {
 
   if (!data || data.length === 0) {
     return (
-      <div className="h-[220px] flex items-center justify-center rounded-2xl bg-rp-alt border border-rp-border text-xs text-rp-muted">
+      <div className="h-[220px] flex items-center justify-center rounded-2xl bg-rp-sand border border-rp-border text-xs text-rp-muted">
         No monthly transactions yet. Add income or expenses to view the Income vs Spending chart.
       </div>
     );
@@ -18,10 +18,7 @@ export default function CashflowBarChart({ data }) {
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
-  const maxVal = Math.max(
-    ...data.flatMap((d) => [d.income || 0, d.expenses || 0]),
-    10000
-  );
+  const maxVal = Math.max(...data.flatMap((d) => [d.income || 0, d.expenses || 0]), 10000);
   const yMax = Math.ceil(maxVal / 10000) * 10000;
   const ticks = [0, yMax * 0.25, yMax * 0.5, yMax * 0.75, yMax];
 
@@ -36,24 +33,20 @@ export default function CashflowBarChart({ data }) {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-4 text-xs text-rp-muted font-medium">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#4ADE80]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#789474]" />
             Income
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FB7185]" />
-            Spending
+            <span className="w-2.5 h-2.5 rounded-full bg-[#A95A42]" />
+            Expenses
           </span>
         </div>
 
         {hoveredIdx !== null && data[hoveredIdx] && (
-          <div className="text-xs bg-rp-alt border border-rp-borderStrong rounded-full px-3.5 py-1 flex items-center gap-3 shadow-soft">
+          <div className="text-xs bg-rp-sand border border-rp-borderStrong rounded-full px-3.5 py-1 flex items-center gap-3 shadow-soft">
             <span className="font-bold text-rp-text">{data[hoveredIdx].month}:</span>
-            <span className="text-rp-green font-semibold">
-              In {formatINR(data[hoveredIdx].income)}
-            </span>
-            <span className="text-rp-coral font-semibold">
-              Out {formatINR(data[hoveredIdx].expenses)}
-            </span>
+            <span className="text-rp-green font-semibold">In {formatINR(data[hoveredIdx].income)}</span>
+            <span className="text-rp-coral font-semibold">Out {formatINR(data[hoveredIdx].expenses)}</span>
           </div>
         )}
       </div>
@@ -96,8 +89,8 @@ export default function CashflowBarChart({ data }) {
           const isHovered = hoveredIdx === idx;
 
           const bars = [
-            { val: item.income || 0, color: '#4ADE80', x: startX },
-            { val: item.expenses || 0, color: '#FB7185', x: startX + barWidth + gap },
+            { val: item.income || 0, color: '#789474', x: startX },
+            { val: item.expenses || 0, color: '#A95A42', x: startX + barWidth + gap },
           ];
 
           return (
@@ -113,7 +106,7 @@ export default function CashflowBarChart({ data }) {
                 width={Math.max(4, groupWidth - 4)}
                 height={plotH}
                 rx={10}
-                fill={isHovered ? 'rgba(82, 100, 255, 0.14)' : 'transparent'}
+                fill={isHovered ? 'rgba(198, 154, 58, 0.14)' : 'transparent'}
               />
 
               {bars.map((b, bIdx) => {
@@ -128,7 +121,7 @@ export default function CashflowBarChart({ data }) {
                     height={h}
                     rx={6}
                     fill={b.color}
-                    opacity={b.val > 0 ? (hoveredIdx === null || isHovered ? 0.95 : 0.4) : 0.18}
+                    opacity={b.val > 0 ? (hoveredIdx === null || isHovered ? 0.96 : 0.45) : 0.22}
                     className="transition-opacity duration-150"
                   />
                 );

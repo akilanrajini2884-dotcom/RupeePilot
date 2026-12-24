@@ -4,52 +4,54 @@
 
 :root {
   color-scheme: light;
-  --rp-bg: #F4F6FC;
+  --rp-bg: #FEF8F5;
   --rp-bg-elevated: #FFFFFF;
   --rp-surface: #FFFFFF;
-  --rp-surface-alt: #F1F4FB;
-  --rp-bubble: #EEF2FF;
+  --rp-surface-alt: #F9EEE0;
+  --rp-bubble: #E8ECDF;
   --rp-input-bg: #FFFFFF;
-  --rp-header-bg: rgba(244, 246, 252, 0.85);
-  --rp-sidebar-bg: rgba(255, 255, 255, 0.94);
-  --rp-border: rgba(15, 23, 42, 0.08);
-  --rp-border-strong: rgba(15, 23, 42, 0.18);
-  --rp-text: #0F172A;
-  --rp-muted: #64748B;
-  --rp-subtle: #94A3B8;
-  --rp-track: rgba(15, 23, 42, 0.08);
-  --rp-grid: rgba(15, 23, 42, 0.08);
-  --rp-shadow: 0 12px 32px -14px rgba(15, 23, 42, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
-  --rp-green: #16A34A;
-  --rp-coral: #E11D48;
-  --rp-glow-1: rgba(82, 100, 255, 0.13);
-  --rp-glow-2: rgba(167, 139, 250, 0.12);
+  --rp-header-bg: rgba(254, 248, 245, 0.90);
+  --rp-sidebar-bg: #112D1F;
+  --rp-border: #EDEBE3;
+  --rp-border-strong: #DAD6C8;
+  --rp-text: #112D1F;
+  --rp-muted: #6B7168;
+  --rp-subtle: #8C9188;
+  --rp-track: #EDEBE3;
+  --rp-grid: #EDEBE3;
+  --rp-shadow: 0 10px 28px -12px rgba(17, 45, 31, 0.09), 0 1px 3px 0 rgba(17, 45, 31, 0.04);
+  --rp-green: #4C6B47;
+  --rp-coral: #A95A42;
+  --rp-sage-bg: #E8ECDF;
+  --rp-sand-bg: #F9EEE0;
+  --rp-blush-bg: #F8E4E2;
   --rp-tooltip-bg: #FFFFFF;
 }
 
 html.dark {
   color-scheme: dark;
-  --rp-bg: #05060F;
-  --rp-bg-elevated: #0B0E1D;
-  --rp-surface: #111528;
-  --rp-surface-alt: #161B33;
-  --rp-bubble: #1E2542;
-  --rp-input-bg: #0B0E1D;
-  --rp-header-bg: rgba(5, 6, 15, 0.78);
-  --rp-sidebar-bg: rgba(11, 14, 29, 0.95);
-  --rp-border: rgba(255, 255, 255, 0.08);
-  --rp-border-strong: rgba(255, 255, 255, 0.2);
-  --rp-text: #FFFFFF;
-  --rp-muted: #94A3B8;
-  --rp-subtle: #64748B;
-  --rp-track: rgba(255, 255, 255, 0.08);
-  --rp-grid: rgba(255, 255, 255, 0.07);
-  --rp-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
-  --rp-green: #4ADE80;
-  --rp-coral: #FB7185;
-  --rp-glow-1: rgba(26, 34, 90, 0.58);
-  --rp-glow-2: rgba(16, 24, 64, 0.68);
-  --rp-tooltip-bg: #1E2542;
+  --rp-bg: #112D1F;
+  --rp-bg-elevated: #153223;
+  --rp-surface: #1A3627;
+  --rp-surface-alt: #25412E;
+  --rp-bubble: #25412E;
+  --rp-input-bg: #25412E;
+  --rp-header-bg: rgba(17, 45, 31, 0.90);
+  --rp-sidebar-bg: #0D2318;
+  --rp-border: #25412E;
+  --rp-border-strong: #365C43;
+  --rp-text: #FEF8F5;
+  --rp-muted: #CBD6C9;
+  --rp-subtle: #789474;
+  --rp-track: #25412E;
+  --rp-grid: #25412E;
+  --rp-shadow: 0 12px 32px -12px rgba(4, 14, 9, 0.55), inset 0 1px 0 0 rgba(232, 236, 223, 0.05);
+  --rp-green: #A6C3A0;
+  --rp-coral: #E69A83;
+  --rp-sage-bg: rgba(120, 148, 116, 0.22);
+  --rp-sand-bg: rgba(198, 154, 58, 0.18);
+  --rp-blush-bg: rgba(169, 90, 66, 0.24);
+  --rp-tooltip-bg: #1A3627;
 }
 
 @layer base {
@@ -59,10 +61,6 @@ html.dark {
 
   body {
     background-color: var(--rp-bg);
-    background-image:
-      radial-gradient(ellipse 75% 48% at 18% 0%, var(--rp-glow-1) 0%, transparent 60%),
-      radial-gradient(ellipse 65% 42% at 88% 8%, var(--rp-glow-2) 0%, transparent 58%);
-    background-attachment: fixed;
     color: var(--rp-text);
     font-feature-settings: "tnum" on, "lnum" on;
     transition: background-color 0.2s ease, color 0.2s ease;
@@ -85,18 +83,18 @@ html.dark {
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #5264FF;
+    background: #C69A3A;
   }
 }
 
-/* Custom sleek range slider */
+/* Custom Forest & Antique Gold range slider */
 input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
   height: 6px;
   border-radius: 9999px;
   background: var(--rp-track);
-  accent-color: #5264FF;
+  accent-color: #C69A3A;
   cursor: pointer;
 }
 
@@ -107,8 +105,8 @@ input[type='range']::-webkit-slider-thumb {
   height: 16px;
   border-radius: 9999px;
   background: #FFFFFF;
-  border: 3px solid #5264FF;
-  box-shadow: 0 0 12px rgba(82, 100, 255, 0.55);
+  border: 3px solid #112D1F;
+  box-shadow: 0 0 0 2px #C69A3A;
   transition: transform 0.12s ease;
 }
 
@@ -121,7 +119,7 @@ input[type='range']::-moz-range-thumb {
   height: 16px;
   border-radius: 9999px;
   background: #FFFFFF;
-  border: 3px solid #5264FF;
-  box-shadow: 0 0 12px rgba(82, 100, 255, 0.55);
+  border: 3px solid #112D1F;
+  box-shadow: 0 0 0 2px #C69A3A;
   transition: transform 0.12s ease;
 }

@@ -71,7 +71,6 @@ export default function App() {
   const [error, setError] = useState(null);
   const currentUserIdRef = useRef(null);
 
-  // Hydrate per-user cache immediately on login / clear cleanly on logout
   useEffect(() => {
     if (!user?.id) {
       currentUserIdRef.current = null;
@@ -192,7 +191,7 @@ export default function App() {
   };
 
   const handleCycleTheme = async () => {
-    const order = ['dark', 'light', 'system'];
+    const order = ['light', 'dark', 'system'];
     const next = order[(order.indexOf(themeMode) + 1) % order.length];
     setThemeMode(next);
     try {
@@ -216,7 +215,7 @@ export default function App() {
   if (authLoading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-3 text-rp-muted">
-        <Loader2 className="w-8 h-8 text-[#5264FF] animate-spin" />
+        <Loader2 className="w-8 h-8 text-[#C69A3A] animate-spin" />
         <p className="text-sm font-semibold">Loading RupeePilot...</p>
       </div>
     );
@@ -230,7 +229,7 @@ export default function App() {
   const ThemeIcon = themeMode === 'light' ? Sun : themeMode === 'dark' ? Moon : Monitor;
 
   return (
-    <div className="min-h-screen flex bg-transparent text-rp-text relative overflow-x-clip">
+    <div className="min-h-screen flex bg-rp-bg text-rp-text relative overflow-x-clip">
       <Sidebar
         activePage={activePage}
         onSelectPage={setActivePage}
@@ -242,7 +241,6 @@ export default function App() {
       />
 
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Responsive Top Header */}
         <header
           className="sticky top-0 z-30 backdrop-blur-xl border-b border-rp-border px-4 sm:px-6 py-3.5"
           style={{ backgroundColor: 'var(--rp-header-bg)' }}
@@ -259,18 +257,17 @@ export default function App() {
                   <Menu className="w-5 h-5" />
                 </button>
 
-                {/* User Avatar -> Profile */}
                 <button
                   type="button"
                   onClick={() => setActivePage('profile')}
                   title="Open Profile"
-                  className="w-11 h-11 rounded-full bg-gradient-to-br from-[#4B5EFF] to-[#6B7AFF] p-[2px] shadow-pill shrink-0"
+                  className="w-11 h-11 rounded-full bg-[#112D1F] p-[2px] ring-2 ring-[#C69A3A]/70 shadow-sm shrink-0"
                 >
                   <div className="w-full h-full rounded-full bg-rp-surface overflow-hidden flex items-center justify-center text-rp-text">
                     {user.avatar ? (
                       <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
                     ) : (
-                      <User className="w-5 h-5" />
+                      <User className="w-5 h-5 text-[#112D1F] dark:text-[#C69A3A]" />
                     )}
                   </div>
                 </button>
@@ -288,11 +285,10 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                {/* Daily Streak & Points Pills (desktop/tablet) */}
                 <button
                   type="button"
                   onClick={() => setActivePage('rewards')}
-                  className="hidden md:inline-flex items-center gap-1 px-2.5 h-9 rounded-full bg-rp-surface border border-rp-border text-[11px] font-bold text-[#FACC15]"
+                  className="hidden md:inline-flex items-center gap-1 px-2.5 h-9 rounded-full bg-rp-sand border border-[#C69A3A]/35 text-[11px] font-bold text-[#C69A3A]"
                   title="Daily Streak"
                 >
                   <Flame className="w-3.5 h-3.5" /> {user.streakCount || 0}d
@@ -300,50 +296,46 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActivePage('rewards')}
-                  className="hidden md:inline-flex items-center gap-1 px-2.5 h-9 rounded-full bg-rp-surface border border-rp-border text-[11px] font-bold text-rp-green"
+                  className="hidden md:inline-flex items-center gap-1 px-2.5 h-9 rounded-full bg-rp-sage border border-rp-border text-[11px] font-bold text-rp-green"
                   title="Reward Points"
                 >
                   <Trophy className="w-3.5 h-3.5" /> {user.points || 0}
                 </button>
 
-                {/* Voice Mic Quick Capture */}
                 <button
                   type="button"
                   onClick={() => setCaptureState({ open: true, mode: 'voice' })}
                   title="Voice log transaction"
-                  className="w-9 h-9 rounded-full bg-rp-surface hover:bg-rp-alt border border-rp-border text-rp-text flex items-center justify-center transition-colors"
+                  className="w-9 h-9 rounded-full bg-rp-surface hover:bg-rp-sage border border-rp-border text-[#112D1F] dark:text-[#E8ECDF] flex items-center justify-center transition-colors"
                 >
-                  <Mic className="w-4 h-4 text-[#5264FF]" />
+                  <Mic className="w-4 h-4" />
                 </button>
 
-                {/* Receipt Camera Quick Capture */}
                 <button
                   type="button"
                   onClick={() => setCaptureState({ open: true, mode: 'receipt' })}
                   title="Scan receipt image"
-                  className="hidden sm:flex w-9 h-9 rounded-full bg-rp-surface hover:bg-rp-alt border border-rp-border text-rp-text items-center justify-center transition-colors"
+                  className="hidden sm:flex w-9 h-9 rounded-full bg-rp-surface hover:bg-rp-sand border border-rp-border text-[#C69A3A] flex items-center justify-center transition-colors"
                 >
-                  <Camera className="w-4 h-4 text-[#A78BFA]" />
+                  <Camera className="w-4 h-4" />
                 </button>
 
-                {/* Theme Cycle Button (Light / Dark / System) */}
                 <button
                   type="button"
                   onClick={handleCycleTheme}
                   title={`Theme: ${themeMode} (click to switch)`}
-                  className="w-9 h-9 rounded-full bg-rp-surface hover:bg-rp-alt border border-rp-border text-rp-text flex items-center justify-center transition-colors"
+                  className="w-9 h-9 rounded-full bg-rp-surface hover:bg-rp-sand border border-rp-border text-rp-text flex items-center justify-center transition-colors"
                 >
                   <ThemeIcon className="w-4 h-4" />
                 </button>
 
-                {/* Language Selector */}
                 <div className="hidden sm:flex relative items-center">
                   <Globe className="w-3.5 h-3.5 text-rp-muted absolute left-2.5 pointer-events-none" />
                   <select
                     value={language}
                     onChange={(e) => handleQuickLangChange(e.target.value)}
                     aria-label="Language"
-                    className="h-9 rounded-full bg-rp-surface border border-rp-border pl-7 pr-2.5 text-[11px] font-bold text-rp-text focus:outline-none focus:border-[#5264FF]"
+                    className="h-9 rounded-full bg-rp-surface border border-rp-border pl-7 pr-2.5 text-[11px] font-bold text-rp-text focus:outline-none focus:border-[#C69A3A]"
                   >
                     {LANGUAGE_OPTIONS.map((l) => (
                       <option key={l.code} value={l.code}>
@@ -353,30 +345,27 @@ export default function App() {
                   </select>
                 </div>
 
-                {/* Sync Button */}
                 <button
                   type="button"
                   onClick={() => fetchAllData({ silent: false })}
                   disabled={syncing}
                   title="Sync data"
-                  className="w-9 h-9 rounded-full bg-rp-surface hover:bg-rp-alt border border-rp-border text-rp-text flex items-center justify-center disabled:opacity-50"
+                  className="w-9 h-9 rounded-full bg-rp-surface hover:bg-rp-sage border border-rp-border text-rp-text flex items-center justify-center disabled:opacity-50"
                 >
-                  <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin text-[#5264FF]' : ''}`} />
+                  <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin text-[#C69A3A]' : ''}`} />
                 </button>
 
-                {/* AI Agent CTA */}
                 <button
                   type="button"
                   onClick={() => setActivePage('chat')}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-4 h-9 rounded-full bg-[#5264FF] hover:bg-[#4355EE] text-xs font-bold text-white shadow-pill"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-4 h-9 rounded-full bg-[#112D1F] hover:bg-[#1A3627] text-xs font-bold text-white shadow-pill border border-[#25412E]"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#4ADE80]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#C69A3A]" />
                   <span>Buddy</span>
                 </button>
               </div>
             </div>
 
-            {/* Search Bar */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -393,11 +382,11 @@ export default function App() {
                   value={headerSearch}
                   onChange={(e) => setHeaderSearch(e.target.value)}
                   placeholder={t('search_placeholder')}
-                  className="w-full rounded-full bg-rp-surface border border-rp-border pl-10 pr-24 py-2 text-xs font-medium text-rp-text placeholder:text-rp-subtle focus:outline-none focus:border-[#5264FF]"
+                  className="w-full rounded-full bg-rp-surface border border-rp-border pl-10 pr-24 py-2 text-xs font-medium text-rp-text placeholder:text-rp-subtle focus:outline-none focus:border-[#C69A3A]"
                 />
                 <button
                   type="submit"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3.5 py-1 rounded-full bg-[#5264FF] hover:bg-[#4355EE] text-[11px] font-semibold text-white"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3.5 py-1 rounded-full bg-[#112D1F] hover:bg-[#1A3627] text-[11px] font-semibold text-white"
                 >
                   Search
                 </button>
@@ -406,7 +395,6 @@ export default function App() {
           </div>
         </header>
 
-        {/* Active Page */}
         <main className="flex-1 p-4 sm:p-6 pb-28 lg:pb-10 max-w-[1440px] w-full mx-auto">
           {activePage === 'dashboard' && (
             <DashboardPage
@@ -442,9 +430,7 @@ export default function App() {
             />
           )}
 
-          {activePage === 'analytics' && (
-            <AnalyticsPage refreshNonce={analyticsRefreshNonce} />
-          )}
+          {activePage === 'analytics' && <AnalyticsPage refreshNonce={analyticsRefreshNonce} />}
 
           {activePage === 'savings' && (
             <LifeSavingsPage
