@@ -1,5 +1,5 @@
 function normalizeApiBase(rawUrl) {
-  const fallback = import.meta.env.DEV ? '/api' : 'https://rupeepilot.onrender.com/api';
+  const fallback = '/api';
   const trimmed = String(rawUrl || fallback).trim().replace(/\/+$/, '');
   if (!trimmed) return fallback;
   if (trimmed.startsWith('/')) return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;

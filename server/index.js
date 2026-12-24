@@ -38,7 +38,6 @@ const allowedOriginSet = new Set([...DEFAULT_ALLOWED_ORIGINS, ...envOrigins]);
 
 const corsOptions = {
   origin(origin, callback) {
-    // Allow non-browser requests (curl, health checks, Render probes)
     if (!origin) return callback(null, true);
     const cleanOrigin = origin.replace(/\/+$/, '');
     if (allowAllOrigins || allowedOriginSet.has(cleanOrigin)) {
@@ -56,16 +55,47 @@ app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 
-// Lightweight keep-alive & version check
-app.get('/api/health', (_req, res) => {
+// Lightweight keep-alive & health check (works even before DB connects)
+app.get('/api/health', async (_req, res) => {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-  res.status(200).json({
+  const hasMongoUri = Boolean((process.env.MONGODB_URI || '').trim());
+
+  if (hasMongoUri && !isDbConnected()) {
+    try {
+      await connectDB();
+    } catch (err) {
+      return res.status(200).json({
+        status: 'degraded',
+        runtime: process.env.VERCEL ? 'vercel-serverless' : 'node',
+        db: 'disconnected',
+        dbError: err.message,
+        authEnabled: true,
+        geminiConfigured: Boolean(apiKey && apiKey !== 'your_gemini_api_key_here'),
+      });
+    }
+  }
+
+  return res.status(200).json({
     status: 'ok',
-    port: PORT,
+    runtime: process.env.VERCEL ? 'vercel-serverless' : 'node',
     db: isDbConnected() ? 'connected' : 'disconnected',
     authEnabled: true,
     geminiConfigured: Boolean(apiKey && apiKey !== 'your_gemini_api_key_here'),
   });
+});
+
+// Ensure cached MongoDB connection is ready before every DB-backed API route
+app.use('/api', async (req, res, next) => {
+  if (req.path === '/health') return next();
+  try {
+    await connectDB();
+    return next();
+  } catch (err) {
+    console.error('[RupeePilot DB] Connection failed:', err.message);
+    return res.status(503).json({
+      error: `Database unavailable: ${err.message}`,
+    });
+  }
 });
 
 // Mount modular multi-user API routes
@@ -87,7 +117,7 @@ app.use('/api', (req, res) => {
   });
 });
 
-// Always return clean JSON for body-parse / CORS / runtime errors on /api routes
+// Always return clean JSON for body-parse / CORS / runtime errors
 app.use((err, _req, res, _next) => {
   if (err?.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'Invalid JSON request payload.' });
@@ -102,16 +132,17 @@ app.use((err, _req, res, _next) => {
   return res.status(500).json({ error: 'Internal server error.' });
 });
 
-async function start() {
-  try {
-    await connectDB();
-  } catch (err) {
-    console.error('[RupeePilot Server] MongoDB connection warning:', err.message);
-  }
-
-  app.listen(PORT, () => {
-    console.log(`RupeePilot multi-user server listening on http://localhost:${PORT}`);
-  });
+// Only bind a port when running locally (Vercel Serverless invokes the exported app)
+if (!process.env.VERCEL) {
+  connectDB()
+    .catch((err) => {
+      console.error('[RupeePilot Server] MongoDB connection warning:', err.message);
+    })
+    .finally(() => {
+      app.listen(PORT, () => {
+        console.log(`RupeePilot multi-user server listening on http://localhost:${PORT}`);
+      });
+    });
 }
 
-start();
+export default app;
