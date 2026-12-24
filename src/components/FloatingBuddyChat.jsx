@@ -106,14 +106,14 @@ export default function FloatingBuddyChat() {
         <div
           role="dialog"
           aria-label="Buddy AI Finance Assistant"
-          className="fixed bottom-36 inset-x-4 sm:left-auto sm:right-4 lg:bottom-24 lg:right-6 z-50 sm:w-[360px] h-[62vh] max-h-[500px] rounded-2xl bg-white border border-[#ECEEF2] shadow-2xl flex flex-col overflow-hidden"
+          className="fixed bottom-36 inset-x-4 sm:left-auto sm:right-4 lg:bottom-24 lg:right-6 z-50 sm:w-[368px] h-[62vh] max-h-[520px] rounded-3xl bg-[#111528] border border-white/[0.1] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden"
         >
-          {/* Crimson-Red Header */}
-          <div className="bg-gradient-to-r from-[#E11D2E] to-[#C81E2B] text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+          {/* Electric Indigo Header */}
+          <div className="bg-gradient-to-r from-[#4B5EFF] to-[#6B7AFF] text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center shrink-0 relative">
                 <Bot className="w-5 h-5 text-white" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#4ADE80] border-2 border-[#E11D2E] absolute -bottom-0.5 -right-0.5" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#4ADE80] border-2 border-[#4B5EFF] absolute -bottom-0.5 -right-0.5" />
               </div>
               <div className="min-w-0">
                 <h3 className="text-sm font-extrabold leading-tight flex items-center gap-1.5">
@@ -150,7 +150,7 @@ export default function FloatingBuddyChat() {
           </div>
 
           {/* Messages Area */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8F9FA]">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#111528]">
             {messages.map((msg) => {
               const isUser = msg.sender === 'user';
               return (
@@ -159,12 +159,12 @@ export default function FloatingBuddyChat() {
                   className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[85%] px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap shadow-sm ${
+                    className={`max-w-[85%] px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
                       isUser
-                        ? 'bg-[#E11D2E] text-white rounded-2xl rounded-br-md font-medium'
+                        ? 'bg-[#5264FF] text-white rounded-2xl rounded-br-md font-medium shadow-[0_6px_18px_-6px_rgba(82,100,255,0.65)]'
                         : msg.isError
-                        ? 'bg-[#FEF2F2] text-[#E11D2E] border border-[#FECACA] rounded-2xl rounded-bl-md'
-                        : 'bg-[#F1F5F9] text-[#111827] rounded-2xl rounded-bl-md'
+                        ? 'bg-[#FB7185]/15 text-[#FB7185] border border-[#FB7185]/30 rounded-2xl rounded-bl-md'
+                        : 'bg-[#1E2542] text-white border border-white/[0.06] rounded-2xl rounded-bl-md'
                     }`}
                   >
                     {msg.text}
@@ -180,7 +180,7 @@ export default function FloatingBuddyChat() {
                     key={prompt}
                     type="button"
                     onClick={() => handleSend(prompt)}
-                    className="px-2.5 py-1 rounded-full bg-white hover:bg-[#FEF2F2] border border-[#ECEEF2] hover:border-[#FECACA] text-[11px] font-semibold text-[#E11D2E] transition-colors"
+                    className="px-3 py-1.5 rounded-full bg-[#161B33] hover:bg-[#5264FF]/20 border border-white/[0.08] hover:border-[#5264FF]/50 text-[11px] font-semibold text-[#94A3B8] hover:text-white transition-colors"
                   >
                     {prompt}
                   </button>
@@ -190,10 +190,10 @@ export default function FloatingBuddyChat() {
 
             {sending && (
               <div className="flex justify-start">
-                <div className="px-3.5 py-2.5 rounded-2xl rounded-bl-md bg-[#F1F5F9] text-[#6B7280] text-xs inline-flex items-center gap-1.5 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#E11D2E] animate-bounce [animation-delay:-0.2s]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#E11D2E] animate-bounce [animation-delay:-0.1s]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#E11D2E] animate-bounce" />
+                <div className="px-3.5 py-2.5 rounded-2xl rounded-bl-md bg-[#1E2542] border border-white/[0.06] text-[#94A3B8] text-xs inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#6B7AFF] animate-bounce [animation-delay:-0.2s]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#6B7AFF] animate-bounce [animation-delay:-0.1s]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#6B7AFF] animate-bounce" />
                   <span className="ml-1 font-medium">Buddy is typing...</span>
                 </div>
               </div>
@@ -205,7 +205,7 @@ export default function FloatingBuddyChat() {
           {/* Input Bar */}
           <form
             onSubmit={handleSubmit}
-            className="p-3 bg-white border-t border-[#ECEEF2] flex items-center gap-2 shrink-0"
+            className="p-3 bg-[#0B0E1D] border-t border-white/[0.08] flex items-center gap-2 shrink-0"
           >
             <input
               ref={inputRef}
@@ -213,13 +213,13 @@ export default function FloatingBuddyChat() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask Buddy anything..."
-              className="flex-1 rounded-full bg-[#F8F9FA] border border-[#ECEEF2] px-4 py-2 text-xs text-[#111827] placeholder:text-[#6B7280] focus:outline-none focus:border-[#E11D2E]"
+              className="flex-1 rounded-full bg-[#161B33] border border-white/[0.1] px-4 py-2 text-xs text-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#5264FF]"
             />
             <button
               type="submit"
               disabled={!input.trim() || sending}
               aria-label="Send message"
-              className="w-9 h-9 rounded-full bg-[#E11D2E] hover:bg-[#C81E2B] disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 transition-colors"
+              className="w-9 h-9 rounded-full bg-[#5264FF] hover:bg-[#4355EE] disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 shadow-pill transition-colors"
             >
               <SendHorizontal className="w-4 h-4" />
             </button>
@@ -232,14 +232,14 @@ export default function FloatingBuddyChat() {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? 'Close Buddy chat' : 'Open Buddy AI chat'}
-        className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-50 w-14 h-14 rounded-full bg-[#E11D2E] hover:bg-[#C81E2B] text-white shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center"
+        className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-50 w-14 h-14 rounded-full bg-[#5264FF] hover:bg-[#4355EE] text-white shadow-[0_12px_32px_-6px_rgba(82,100,255,0.75)] hover:scale-105 active:scale-95 transition-all flex items-center justify-center border border-white/15"
       >
         {isOpen ? (
           <X className="w-6 h-6" />
         ) : (
           <div className="relative flex items-center justify-center">
             <MessageCircle className="w-6 h-6" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#4ADE80] border-2 border-[#E11D2E] absolute -top-1 -right-1" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#4ADE80] border-2 border-[#5264FF] absolute -top-1 -right-1" />
           </div>
         )}
       </button>

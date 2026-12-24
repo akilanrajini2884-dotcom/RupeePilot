@@ -48,28 +48,28 @@ export default function ProjectionAreaChart({ baselinePoints, simulatedPoints })
   return (
     <div className="w-full">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div className="flex flex-wrap items-center gap-4 text-xs text-[#6B7280] font-medium">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-[#94A3B8] font-medium">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-0.5 bg-[#E11D2E] inline-block" />
+            <span className="w-3 h-0.5 bg-white inline-block shadow-[0_0_8px_#6B7AFF]" />
             Simulated Plan
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-0.5 bg-[#22C55E] inline-block" />
+            <span className="w-3 h-0.5 bg-[#4ADE80] inline-block" />
             Flat 0% Step-Up
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-0.5 border-t border-dashed border-[#9CA3AF] inline-block" />
+            <span className="w-3 h-0.5 border-t border-dashed border-[#94A3B8] inline-block" />
             Total Invested
           </span>
         </div>
 
         {activeSim && activeBase && (
-          <div className="text-xs bg-[#FEF2F2] border border-[#FECACA] rounded-full px-3.5 py-1 flex flex-wrap items-center gap-3 shadow-sm">
-            <span className="font-bold text-[#111827]">{activeSim.label}:</span>
-            <span className="text-[#E11D2E] font-bold">
+          <div className="text-xs bg-[#161B33] border border-white/[0.12] rounded-full px-3.5 py-1 flex flex-wrap items-center gap-3 shadow-soft">
+            <span className="font-bold text-white">{activeSim.label}:</span>
+            <span className="text-[#6B7AFF] font-bold">
               {formatCompactINR(activeSim.corpus)}
             </span>
-            <span className="text-[#16A34A] font-semibold">
+            <span className="text-[#4ADE80] font-semibold">
               Base {formatCompactINR(activeBase.corpus)}
             </span>
           </div>
@@ -83,10 +83,18 @@ export default function ProjectionAreaChart({ baselinePoints, simulatedPoints })
         aria-label="Wealth projection comparison chart"
       >
         <defs>
-          <linearGradient id="simGradRose" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FEE2E2" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#FEE2E2" stopOpacity="0.1" />
+          <linearGradient id="simGradIndigo" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#5264FF" stopOpacity="0.46" />
+            <stop offset="65%" stopColor="#4B5EFF" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#05060F" stopOpacity="0" />
           </linearGradient>
+          <filter id="projGlow" x="-20%" y="-40%" width="140%" height="180%">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
 
         {yTicks.map((val, idx) => {
@@ -98,14 +106,14 @@ export default function ProjectionAreaChart({ baselinePoints, simulatedPoints })
                 x2={width - pad.right}
                 y1={y}
                 y2={y}
-                stroke="#ECEEF2"
+                stroke="rgba(255,255,255,0.07)"
                 strokeDasharray={idx === 0 ? undefined : '4 4'}
               />
               <text
                 x={pad.left - 8}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-[#6B7280] text-[11px]"
+                className="fill-[#94A3B8] text-[11px]"
               >
                 {val === 0 ? '₹0' : formatCompactINR(val, { decimals: 1 })}
               </text>
@@ -113,16 +121,32 @@ export default function ProjectionAreaChart({ baselinePoints, simulatedPoints })
           );
         })}
 
-        <path d={simArea} fill="url(#simGradRose)" />
+        <path d={simArea} fill="url(#simGradIndigo)" />
         <path
           d={investedLine}
           fill="none"
-          stroke="#9CA3AF"
+          stroke="#94A3B8"
           strokeWidth="1.75"
           strokeDasharray="5 5"
+          opacity="0.7"
         />
-        <path d={baseLine} fill="none" stroke="#22C55E" strokeWidth="2.25" />
-        <path d={simLine} fill="none" stroke="#E11D2E" strokeWidth="3" />
+        <path d={baseLine} fill="none" stroke="#4ADE80" strokeWidth="2.25" opacity="0.92" />
+        <path
+          d={simLine}
+          fill="none"
+          stroke="#5264FF"
+          strokeWidth="5.5"
+          strokeLinecap="round"
+          opacity="0.38"
+          filter="url(#projGlow)"
+        />
+        <path
+          d={simLine}
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
 
         {activeSim && (
           <g>
@@ -131,24 +155,31 @@ export default function ProjectionAreaChart({ baselinePoints, simulatedPoints })
               x2={xScale(activeIdx)}
               y1={pad.top}
               y2={pad.top + plotH}
-              stroke="#D1D5DB"
+              stroke="rgba(255,255,255,0.22)"
               strokeDasharray="3 3"
             />
             <circle
               cx={xScale(activeIdx)}
               cy={yScale(activeBase.corpus)}
               r={4.5}
-              fill="#22C55E"
-              stroke="#FFFFFF"
+              fill="#4ADE80"
+              stroke="#111528"
               strokeWidth="2"
             />
             <circle
               cx={xScale(activeIdx)}
               cy={yScale(activeSim.corpus)}
+              r={10}
+              fill="#5264FF"
+              opacity="0.28"
+            />
+            <circle
+              cx={xScale(activeIdx)}
+              cy={yScale(activeSim.corpus)}
               r={5.5}
-              fill="#E11D2E"
-              stroke="#FFFFFF"
-              strokeWidth="2"
+              fill="#FFFFFF"
+              stroke="#5264FF"
+              strokeWidth="2.5"
             />
           </g>
         )}
@@ -177,7 +208,7 @@ export default function ProjectionAreaChart({ baselinePoints, simulatedPoints })
                   y={height - 10}
                   textAnchor="middle"
                   className={`text-[11px] ${
-                    activeIdx === idx ? 'fill-[#E11D2E] font-bold' : 'fill-[#6B7280]'
+                    activeIdx === idx ? 'fill-white font-bold' : 'fill-[#94A3B8]'
                   }`}
                 >
                   {pt.label}

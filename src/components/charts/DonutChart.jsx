@@ -22,7 +22,7 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#F8F9FA"
+            stroke="rgba(255,255,255,0.06)"
             strokeWidth={strokeWidth}
           />
           {items.map((item, idx) => {
@@ -46,7 +46,7 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
                 strokeDasharray={`${Math.max(0, dashLength - 2)} ${circumference}`}
                 strokeDashoffset={dashOffset}
                 strokeLinecap="butt"
-                opacity={dimmed ? 0.35 : 1}
+                opacity={dimmed ? 0.3 : 1}
                 onMouseEnter={() => setActiveIdx(idx)}
                 onMouseLeave={() => setActiveIdx(null)}
                 className="cursor-pointer transition-all duration-150"
@@ -56,13 +56,13 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
         </svg>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
-          <span className="text-[11px] uppercase tracking-wider text-[#6B7280] truncate max-w-[110px]">
+          <span className="text-[11px] uppercase tracking-wider text-[#94A3B8] truncate max-w-[110px]">
             {activeItem ? activeItem.name : centerLabel}
           </span>
-          <span className="text-lg font-bold text-[#111827] mt-0.5">
+          <span className="text-lg font-bold text-white mt-0.5">
             {formatCompactINR(activeItem ? activeItem.value : total)}
           </span>
-          <span className="text-[11px] text-[#E11D2E] font-semibold">
+          <span className="text-[11px] text-[#6B7AFF] font-semibold">
             {activeItem
               ? `${((activeItem.value / total) * 100).toFixed(1)}%`
               : `${items.length} categories`}
@@ -70,7 +70,7 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
         </div>
       </div>
 
-      <div className="flex-1 w-full space-y-2">
+      <div className="flex-1 w-full space-y-1.5">
         {items.map((item, idx) => {
           const pct = ((item.value / total) * 100).toFixed(1);
           const isActive = activeIdx === idx;
@@ -79,8 +79,8 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
               key={item.id || item.name}
               onMouseEnter={() => setActiveIdx(idx)}
               onMouseLeave={() => setActiveIdx(null)}
-              className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-2xl cursor-pointer transition-colors ${
-                isActive ? 'bg-[#FEF2F2]' : 'hover:bg-[#F8F9FA]'
+              className={`flex items-center justify-between gap-2 px-3 py-2 rounded-2xl cursor-pointer transition-colors ${
+                isActive ? 'bg-[#1E2542]' : 'hover:bg-white/[0.04]'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -88,11 +88,11 @@ export default function DonutChart({ items, centerLabel = 'Total' }) {
                   className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: item.color }}
                 />
-                <p className="text-xs font-medium text-[#111827] truncate">{item.name}</p>
+                <p className="text-xs font-medium text-white truncate">{item.name}</p>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-xs font-bold text-[#111827]">{formatINR(item.value)}</p>
-                <p className="text-[10px] text-[#6B7280]">{pct}%</p>
+                <p className="text-xs font-bold text-white">{formatINR(item.value)}</p>
+                <p className="text-[10px] text-[#94A3B8]">{pct}%</p>
               </div>
             </div>
           );

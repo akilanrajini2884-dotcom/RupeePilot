@@ -3,10 +3,25 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: dark;
+    background-color: #05060F;
+  }
+
   body {
-    background-color: #F8F9FA;
-    color: #111827;
+    background-color: #05060F;
+    background-image:
+      radial-gradient(ellipse 75% 48% at 18% 0%, rgba(26, 34, 90, 0.58) 0%, transparent 60%),
+      radial-gradient(ellipse 65% 42% at 88% 8%, rgba(16, 24, 64, 0.68) 0%, transparent 58%),
+      radial-gradient(ellipse 60% 45% at 55% 96%, rgba(26, 34, 90, 0.34) 0%, transparent 62%);
+    background-attachment: fixed;
+    color: #FFFFFF;
     font-feature-settings: "tnum" on, "lnum" on;
+  }
+
+  select option {
+    background-color: #111528;
+    color: #FFFFFF;
   }
 
   ::-webkit-scrollbar {
@@ -14,17 +29,65 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #F8F9FA;
+    background: #05060F;
   }
   ::-webkit-scrollbar-thumb {
-    background: #D1D5DB;
+    background: #242C4F;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #9CA3AF;
+    background: #5264FF;
   }
 }
 
+@layer components {
+  .rp-card {
+    background-color: rgba(17, 21, 40, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1.5rem;
+    box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+  }
+
+  .rp-subcard {
+    background-color: rgba(22, 27, 51, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1.25rem;
+  }
+}
+
+/* Custom sleek dark-mode range slider */
 input[type='range'] {
-  accent-color: #E11D2E;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  accent-color: #5264FF;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 3px solid #5264FF;
+  box-shadow: 0 0 12px rgba(82, 100, 255, 0.65);
+  transition: transform 0.12s ease;
+}
+
+input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 3px solid #5264FF;
+  box-shadow: 0 0 12px rgba(82, 100, 255, 0.65);
+  transition: transform 0.12s ease;
 }

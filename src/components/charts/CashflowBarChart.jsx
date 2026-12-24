@@ -6,7 +6,7 @@ export default function CashflowBarChart({ data }) {
 
   if (!data || data.length === 0) {
     return (
-      <div className="h-[220px] flex items-center justify-center rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] text-xs text-[#6B7280]">
+      <div className="h-[220px] flex items-center justify-center rounded-2xl bg-[#161B33]/60 border border-white/[0.06] text-xs text-[#94A3B8]">
         No monthly transactions yet. Add income or expenses to view the Income vs Expense chart.
       </div>
     );
@@ -34,24 +34,24 @@ export default function CashflowBarChart({ data }) {
   return (
     <div className="relative w-full">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-4 text-xs text-[#6B7280] font-medium">
+        <div className="flex items-center gap-4 text-xs text-[#94A3B8] font-medium">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#4ADE80]" />
             Income
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#E11D2E]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#FB7185]" />
             Expenses
           </span>
         </div>
 
         {hoveredIdx !== null && data[hoveredIdx] && (
-          <div className="text-xs bg-[#FEF2F2] border border-[#FECACA] rounded-full px-3 py-1 flex items-center gap-3 shadow-sm">
-            <span className="font-bold text-[#111827]">{data[hoveredIdx].month}:</span>
-            <span className="text-[#16A34A] font-semibold">
+          <div className="text-xs bg-[#161B33] border border-white/[0.12] rounded-full px-3.5 py-1 flex items-center gap-3 shadow-soft">
+            <span className="font-bold text-white">{data[hoveredIdx].month}:</span>
+            <span className="text-[#4ADE80] font-semibold">
               In {formatINR(data[hoveredIdx].income)}
             </span>
-            <span className="text-[#E11D2E] font-semibold">
+            <span className="text-[#FB7185] font-semibold">
               Out {formatINR(data[hoveredIdx].expenses)}
             </span>
           </div>
@@ -73,14 +73,14 @@ export default function CashflowBarChart({ data }) {
                 x2={width - pad.right}
                 y1={y}
                 y2={y}
-                stroke="#ECEEF2"
+                stroke="rgba(255,255,255,0.07)"
                 strokeDasharray={idx === 0 ? undefined : '4 4'}
               />
               <text
                 x={pad.left - 8}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-[#6B7280] text-[11px]"
+                className="fill-[#94A3B8] text-[11px]"
               >
                 {tick === 0 ? '₹0' : formatCompactINR(tick, { decimals: 1 })}
               </text>
@@ -95,8 +95,8 @@ export default function CashflowBarChart({ data }) {
           const isHovered = hoveredIdx === idx;
 
           const bars = [
-            { val: item.income, color: '#22C55E', x: startX },
-            { val: item.expenses, color: '#E11D2E', x: startX + barWidth + gap },
+            { val: item.income, color: '#4ADE80', x: startX },
+            { val: item.expenses, color: '#FB7185', x: startX + barWidth + gap },
           ];
 
           return (
@@ -111,8 +111,8 @@ export default function CashflowBarChart({ data }) {
                 y={pad.top}
                 width={groupWidth - 8}
                 height={plotH}
-                rx={10}
-                fill={isHovered ? '#FEF2F2' : 'transparent'}
+                rx={12}
+                fill={isHovered ? 'rgba(82, 100, 255, 0.14)' : 'transparent'}
               />
 
               {bars.map((b, bIdx) => {
@@ -125,9 +125,9 @@ export default function CashflowBarChart({ data }) {
                     y={y}
                     width={barWidth}
                     height={h}
-                    rx={6}
+                    rx={7}
                     fill={b.color}
-                    opacity={hoveredIdx === null || isHovered ? 0.95 : 0.45}
+                    opacity={hoveredIdx === null || isHovered ? 0.95 : 0.4}
                     className="transition-opacity duration-150"
                   />
                 );
@@ -138,7 +138,7 @@ export default function CashflowBarChart({ data }) {
                 y={height - 8}
                 textAnchor="middle"
                 className={`text-[11px] font-medium ${
-                  isHovered ? 'fill-[#E11D2E] font-bold' : 'fill-[#6B7280]'
+                  isHovered ? 'fill-white font-bold' : 'fill-[#94A3B8]'
                 }`}
               >
                 {item.month}

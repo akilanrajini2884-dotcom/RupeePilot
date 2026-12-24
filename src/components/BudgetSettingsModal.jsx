@@ -72,32 +72,32 @@ export default function BudgetSettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="budget-modal-title"
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-white border border-[#ECEEF2] shadow-2xl overflow-hidden"
+        className="w-full max-w-md rounded-3xl bg-[#111528] border border-white/[0.1] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-[#ECEEF2] flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#FEF2F2] text-[#E11D2E]">
+            <div className="p-2.5 rounded-2xl bg-[#5264FF]/20 text-[#6B7AFF] border border-[#5264FF]/30">
               <Sliders className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="budget-modal-title" className="text-sm font-bold text-[#111827]">
+              <h3 id="budget-modal-title" className="text-sm font-bold text-white">
                 Edit Budget Settings
               </h3>
-              <p className="text-[11px] text-[#6B7280]">Persists via PUT /api/budget</p>
+              <p className="text-[11px] text-[#94A3B8]">Persists via PUT /api/budget</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full text-[#6B7280] hover:text-[#111827] hover:bg-[#F8F9FA]"
+            className="p-2 rounded-full text-[#94A3B8] hover:text-white hover:bg-white/[0.08] transition-colors"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -106,14 +106,14 @@ export default function BudgetSettingsModal({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="rounded-2xl bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 text-xs text-[#E11D2E] flex items-center gap-2">
+            <div className="rounded-2xl bg-[#FB7185]/15 border border-[#FB7185]/30 px-3.5 py-2.5 text-xs text-[#FB7185] flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-[#111827] mb-1.5">
+            <label className="block text-xs font-semibold text-white mb-1.5">
               Monthly Income Target (₹)
             </label>
             <input
@@ -123,15 +123,15 @@ export default function BudgetSettingsModal({
               step="500"
               value={monthlyIncome}
               onChange={(e) => setMonthlyIncome(e.target.value)}
-              className="w-full rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] px-4 py-2.5 text-sm font-medium text-[#111827] focus:outline-none focus:border-[#E11D2E]"
+              className="w-full rounded-2xl bg-[#161B33] border border-white/[0.12] px-4 py-2.5 text-sm font-medium text-white focus:outline-none focus:border-[#5264FF]"
             />
-            <p className="text-[11px] text-[#6B7280] mt-1">
+            <p className="text-[11px] text-[#94A3B8] mt-1">
               Preview: {formatINR(Number(monthlyIncome) || 0)}
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#111827] mb-1.5">
+            <label className="block text-xs font-semibold text-white mb-1.5">
               Monthly Budget Limit (₹)
             </label>
             <input
@@ -141,15 +141,15 @@ export default function BudgetSettingsModal({
               step="500"
               value={monthlyLimit}
               onChange={(e) => setMonthlyLimit(e.target.value)}
-              className="w-full rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] px-4 py-2.5 text-sm font-medium text-[#111827] focus:outline-none focus:border-[#E11D2E]"
+              className="w-full rounded-2xl bg-[#161B33] border border-white/[0.12] px-4 py-2.5 text-sm font-medium text-white focus:outline-none focus:border-[#5264FF]"
             />
-            <p className="text-[11px] text-[#6B7280] mt-1">
+            <p className="text-[11px] text-[#94A3B8] mt-1">
               Preview: {formatINR(Number(monthlyLimit) || 0)}
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#111827] mb-1.5">
+            <label className="block text-xs font-semibold text-white mb-1.5">
               Emergency Fund Target (₹)
             </label>
             <input
@@ -159,9 +159,9 @@ export default function BudgetSettingsModal({
               step="5000"
               value={emergencyFundTarget}
               onChange={(e) => setEmergencyFundTarget(e.target.value)}
-              className="w-full rounded-2xl bg-[#F8F9FA] border border-[#ECEEF2] px-4 py-2.5 text-sm font-medium text-[#111827] focus:outline-none focus:border-[#E11D2E]"
+              className="w-full rounded-2xl bg-[#161B33] border border-white/[0.12] px-4 py-2.5 text-sm font-medium text-white focus:outline-none focus:border-[#5264FF]"
             />
-            <p className="text-[11px] text-[#6B7280] mt-1">
+            <p className="text-[11px] text-[#94A3B8] mt-1">
               Preview: {formatINR(Number(emergencyFundTarget) || 0)}
             </p>
           </div>
@@ -170,14 +170,14 @@ export default function BudgetSettingsModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-full bg-white hover:bg-[#F8F9FA] border border-[#ECEEF2] text-xs font-semibold text-[#111827]"
+              className="px-4 py-2.5 rounded-full bg-[#161B33] hover:bg-[#1E2542] border border-white/[0.1] text-xs font-semibold text-white transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#E11D2E] hover:bg-[#C81E2B] disabled:opacity-50 text-white font-semibold text-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#5264FF] hover:bg-[#4355EE] disabled:opacity-50 text-white font-semibold text-xs shadow-pill transition-colors"
             >
               {saving ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

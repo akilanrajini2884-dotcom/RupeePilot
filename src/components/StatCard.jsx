@@ -10,51 +10,51 @@ export default function StatCard({
 }) {
   const toneMap = {
     emerald: {
-      card: 'bg-white border-[#ECEEF2] shadow-soft',
-      iconBg: 'bg-[#ECFDF3] text-[#16A34A] border-[#BBF7D0]',
-      badge: 'bg-[#ECFDF3] text-[#16A34A] border-[#BBF7D0]',
-      title: 'text-[#6B7280]',
-      value: 'text-[#111827]',
-      sub: 'text-[#6B7280]',
+      card: 'bg-[#111528] border-white/[0.08] shadow-soft',
+      iconBg: 'bg-[#4ADE80]/15 text-[#4ADE80] border-[#4ADE80]/30',
+      badge: 'bg-[#4ADE80]/15 text-[#4ADE80] border-[#4ADE80]/30',
+      title: 'text-[#94A3B8]',
+      value: 'text-white',
+      sub: 'text-[#94A3B8]',
     },
     amber: {
-      card: 'bg-white border-[#ECEEF2] shadow-soft',
-      iconBg: 'bg-[#FEF2F2] text-[#E11D2E] border-[#FECACA]',
-      badge: 'bg-[#FEF2F2] text-[#E11D2E] border-[#FECACA]',
-      title: 'text-[#6B7280]',
-      value: 'text-[#111827]',
-      sub: 'text-[#6B7280]',
+      card: 'bg-[#111528] border-white/[0.08] shadow-soft',
+      iconBg: 'bg-[#FACC15]/15 text-[#FACC15] border-[#FACC15]/30',
+      badge: 'bg-[#FACC15]/15 text-[#FACC15] border-[#FACC15]/30',
+      title: 'text-[#94A3B8]',
+      value: 'text-white',
+      sub: 'text-[#94A3B8]',
     },
     rose: {
-      card: 'bg-white border-[#ECEEF2] shadow-soft',
-      iconBg: 'bg-[#FEF2F2] text-[#E11D2E] border-[#FECACA]',
-      badge: 'bg-[#FEF2F2] text-[#E11D2E] border-[#FECACA]',
-      title: 'text-[#6B7280]',
-      value: 'text-[#111827]',
-      sub: 'text-[#6B7280]',
+      card: 'bg-[#111528] border-white/[0.08] shadow-soft',
+      iconBg: 'bg-[#FB7185]/15 text-[#FB7185] border-[#FB7185]/30',
+      badge: 'bg-[#FB7185]/15 text-[#FB7185] border-[#FB7185]/30',
+      title: 'text-[#94A3B8]',
+      value: 'text-white',
+      sub: 'text-[#94A3B8]',
     },
-    red: {
-      card: 'bg-gradient-to-br from-[#E11D2E] to-[#C81E2B] border-[#E11D2E] shadow-pill',
+    indigo: {
+      card: 'bg-gradient-to-br from-[#4B5EFF] to-[#6B7AFF] border-white/15 shadow-hero',
       iconBg: 'bg-white/15 text-white border-white/25',
-      badge: 'bg-[#22C55E] text-white border-[#22C55E]',
+      badge: 'bg-white/20 text-white border-white/25',
       title: 'text-white/80',
       value: 'text-white',
       sub: 'text-white/80',
     },
     neutral: {
-      card: 'bg-white border-[#ECEEF2] shadow-soft',
-      iconBg: 'bg-[#F8F9FA] text-[#E11D2E] border-[#ECEEF2]',
-      badge: 'bg-[#F8F9FA] text-[#111827] border-[#ECEEF2]',
-      title: 'text-[#6B7280]',
-      value: 'text-[#111827]',
-      sub: 'text-[#6B7280]',
+      card: 'bg-[#111528] border-white/[0.08] shadow-soft',
+      iconBg: 'bg-[#1E2542] text-white border-white/[0.08]',
+      badge: 'bg-[#161B33] text-white border-white/[0.08]',
+      title: 'text-[#94A3B8]',
+      value: 'text-white',
+      sub: 'text-[#94A3B8]',
     },
   };
 
   const styles = toneMap[tone] || toneMap.neutral;
 
   return (
-    <div className={`rounded-2xl border p-5 transition-all hover:-translate-y-0.5 ${styles.card}`}>
+    <div className={`rounded-3xl border p-5 transition-all hover:-translate-y-0.5 ${styles.card}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1 min-w-0">
           <p className={`text-xs font-medium tracking-wide ${styles.title}`}>{title}</p>
