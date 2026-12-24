@@ -1,6 +1,12 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV ? '/api' : 'https://rupeepilot.onrender.com/api');
+function normalizeApiBase(rawUrl) {
+  const fallback = import.meta.env.DEV ? '/api' : 'https://rupeepilot.onrender.com/api';
+  const trimmed = String(rawUrl || fallback).trim().replace(/\/+$/, '');
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith('/')) return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+}
+
+const API_BASE_URL = normalizeApiBase(import.meta.env.VITE_API_URL);
 
 const TOKEN_KEY = 'rupeepilot_jwt_token_v1';
 const CACHE_KEY_PREFIX = 'rupeepilot_user_cache_v2_';
@@ -103,44 +109,68 @@ async function request(path, options = {}, { skipAuth = false } = {}) {
   }
 
   let payload = null;
-  const contentType = response.headers.get('content-type') || '';
-  if (contentType.includes('application/json')) {
+  let rawText = '';
+  const contentType = (response.headers.get('content-type') || '').toLowerCase();
+  const isJson = contentType.includes('application/json');
+
+  if (isJson) {
     try {
       payload = await response.json();
     } catch {
       payload = null;
     }
   } else {
-    const text = await response.text().catch(() => '');
-    payload = text ? { message: text } : null;
+    rawText = await response.text().catch(() => '');
   }
+
+  const looksLikeHtml =
+    contentType.includes('text/html') || /^\s*<!doctype|^\s*<html/i.test(rawText);
 
   if (response.status === 401 && !skipAuth && unauthorizedHandler) {
     unauthorizedHandler();
   }
 
   if (!response.ok) {
-    const isProxyOffline =
-      !contentType.includes('application/json') &&
-      [502, 503, 504].includes(response.status);
+    const isProxyOffline = !isJson && [502, 503, 504].includes(response.status);
 
     if (isProxyOffline) {
       throw new ApiError(
-        `Unable to reach RupeePilot Express server at ${
+        `Unable to reach RupeePilot server at ${
           import.meta.env.DEV ? 'http://localhost:5000/api' : API_BASE_URL
-        }.`,
-        { status: response.status, isOffline: true, details: payload }
+        }. The server may be waking up — please try again in a few seconds.`,
+        { status: response.status, isOffline: true }
       );
     }
 
-    const msg =
-      payload?.error ||
-      payload?.message ||
-      `Request failed (${response.status} ${response.statusText})`;
-    throw new ApiError(msg, { status: response.status, details: payload });
+    let friendlyMsg = '';
+    if (isJson && (payload?.error || payload?.message)) {
+      friendlyMsg = String(payload.error || payload.message);
+    } else if (looksLikeHtml) {
+      const preMatch = rawText.match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);
+      const shortDetail = preMatch
+        ? preMatch[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 120)
+        : '';
+
+      if (response.status === 404 && shortDetail.toLowerCase().includes('cannot ')) {
+        friendlyMsg = `The endpoint "${path}" is not available on the server yet (${shortDetail}). Please make sure the Render backend is redeployed from the latest GitHub main branch.`;
+      } else if (response.status === 404) {
+        friendlyMsg = `Requested API endpoint "${path}" was not found (HTTP 404). Please verify the backend is deployed and up to date.`;
+      } else {
+        friendlyMsg = shortDetail
+          ? `Server error (HTTP ${response.status}): ${shortDetail}`
+          : `Server returned an unexpected HTML response (HTTP ${response.status}). Please try again shortly.`;
+      }
+    } else if (rawText) {
+      const plain = rawText.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 180);
+      friendlyMsg = plain || `Request failed (HTTP ${response.status})`;
+    } else {
+      friendlyMsg = `Request failed (${response.status}${response.statusText ? ` ${response.statusText}` : ''})`;
+    }
+
+    throw new ApiError(friendlyMsg, { status: response.status, details: isJson ? payload : null });
   }
 
-  return payload;
+  return isJson ? payload : null;
 }
 
 export function normalizeTransaction(raw) {

@@ -21,27 +21,50 @@ dotenv.config({ path: path.join(__dirname, '.env') });
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 
-const corsOriginRaw = (process.env.CORS_ORIGIN || '*').trim();
-const corsOrigin =
-  corsOriginRaw === '*'
-    ? '*'
-    : corsOriginRaw.split(',').map((s) => s.trim()).filter(Boolean);
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://rupee-pilot-srzs.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'http://127.0.0.1:5173',
+];
 
-app.use(
-  cors({
-    origin: corsOrigin,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-  })
-);
-app.options('*', cors());
+const corsOriginRaw = (process.env.CORS_ORIGIN || '').trim();
+const envOrigins =
+  corsOriginRaw && corsOriginRaw !== '*'
+    ? corsOriginRaw.split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean)
+    : [];
+const allowAllOrigins = !corsOriginRaw || corsOriginRaw === '*';
+const allowedOriginSet = new Set([...DEFAULT_ALLOWED_ORIGINS, ...envOrigins]);
+
+const corsOptions = {
+  origin(origin, callback) {
+    // Allow non-browser requests (curl, health checks, Render probes)
+    if (!origin) return callback(null, true);
+    const cleanOrigin = origin.replace(/\/+$/, '');
+    if (allowAllOrigins || allowedOriginSet.has(cleanOrigin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`Origin ${origin} not allowed by CORS`));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  optionsSuccessStatus: 204,
+};
+
+// CORS & JSON body parsing must run before mounting routes
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 
-// Lightweight keep-alive health check
+// Lightweight keep-alive & version check
 app.get('/api/health', (_req, res) => {
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   res.status(200).json({
     status: 'ok',
+    port: PORT,
     db: isDbConnected() ? 'connected' : 'disconnected',
+    authEnabled: true,
+    geminiConfigured: Boolean(apiKey && apiKey !== 'your_gemini_api_key_here'),
   });
 });
 
@@ -56,6 +79,28 @@ app.use('/api/blend', blendRoutes);
 app.use('/api/community', communityRoutes);
 app.use('/api/rewards', rewardRoutes);
 app.use('/api/agent', agentRoutes);
+
+// Always return clean JSON for unknown /api routes (never Express HTML 404 pages)
+app.use('/api', (req, res) => {
+  res.status(404).json({
+    error: `API endpoint not found: ${req.method} ${req.originalUrl}`,
+  });
+});
+
+// Always return clean JSON for body-parse / CORS / runtime errors on /api routes
+app.use((err, _req, res, _next) => {
+  if (err?.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Invalid JSON request payload.' });
+  }
+  if (err?.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Uploaded payload is too large (max 10 MB).' });
+  }
+  if (err?.message && err.message.includes('not allowed by CORS')) {
+    return res.status(403).json({ error: err.message });
+  }
+  console.error('[RupeePilot Server] Unhandled error:', err);
+  return res.status(500).json({ error: 'Internal server error.' });
+});
 
 async function start() {
   try {
