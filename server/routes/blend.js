@@ -160,6 +160,12 @@ router.post('/respond', async (req, res) => {
       return res.json({ accepted: false });
     }
 
+    if (me.blendedWithUserId) {
+      me.blendRequestFromUserId = null;
+      await me.save();
+      return res.status(409).json({ error: 'You are already blended. Unlink first to accept a new request.' });
+    }
+
     const requester = await User.findById(requesterId);
     if (!requester || requester.blendedWithUserId) {
       me.blendRequestFromUserId = null;
@@ -192,7 +198,11 @@ router.post('/unlink', async (req, res) => {
     if (me?.blendedWithUserId) {
       await Promise.all([
         User.findByIdAndUpdate(me._id, { $set: { blendedWithUserId: null } }),
-        User.findByIdAndUpdate(me.blendedWithUserId, { $set: { blendedWithUserId: null } }),
+        // Only clear the partner's link if it still points back at us.
+        User.updateOne(
+          { _id: me.blendedWithUserId, blendedWithUserId: me._id },
+          { $set: { blendedWithUserId: null } }
+        ),
       ]);
     }
     res.json({ unlinked: true });

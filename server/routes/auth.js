@@ -26,6 +26,15 @@ async function createUniqueUserCode(name) {
   return `RP-${Date.now().toString(36).toUpperCase()}`;
 }
 
+function pickThemeMode(value) {
+  return ['dark', 'light', 'system'].includes(value) ? value : 'dark';
+}
+
+function pickLanguage(value) {
+  const lang = String(value || '').trim().slice(0, 10);
+  return /^[a-z]{2}(-[A-Za-z]{2})?$/.test(lang) ? lang : 'en';
+}
+
 function getFreshBudget() {
   return {
     monthlyIncome: 0,
@@ -69,8 +78,8 @@ router.post('/register', async (req, res) => {
       email,
       passwordHash,
       avatar: '',
-      themeMode: req.body?.themeMode || 'dark',
-      language: req.body?.language || 'en',
+      themeMode: pickThemeMode(req.body?.themeMode),
+      language: pickLanguage(req.body?.language),
       salaryDay: 1,
       points: 0,
       streakCount: 0,
@@ -176,8 +185,8 @@ router.post('/google', async (req, res) => {
         email,
         googleId,
         avatar: picture,
-        themeMode: req.body?.themeMode || 'dark',
-        language: req.body?.language || 'en',
+        themeMode: pickThemeMode(req.body?.themeMode),
+        language: pickLanguage(req.body?.language),
         salaryDay: 1,
         points: 0,
         streakCount: 0,

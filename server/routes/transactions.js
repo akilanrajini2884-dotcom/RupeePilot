@@ -15,7 +15,7 @@ router.use(requireAuth);
 
 function buildTransactionDoc(raw, userId, salaryDay) {
   const rawAmount = Number(raw.amount);
-  if (Number.isNaN(rawAmount) || rawAmount === 0) return null;
+  if (!Number.isFinite(rawAmount) || rawAmount === 0) return null;
 
   const type = raw.type
     ? String(raw.type).toLowerCase() === 'income'
@@ -26,7 +26,11 @@ function buildTransactionDoc(raw, userId, salaryDay) {
     : 'expense';
 
   const signedAmount = type === 'expense' ? -Math.abs(rawAmount) : Math.abs(rawAmount);
-  const date = raw.date ? String(raw.date).slice(0, 10) : new Date().toISOString().slice(0, 10);
+  const rawDate = raw.date ? String(raw.date).slice(0, 10) : '';
+  const date =
+    /^\d{4}-\d{2}-\d{2}$/.test(rawDate) && !Number.isNaN(Date.parse(rawDate))
+      ? rawDate
+      : new Date().toISOString().slice(0, 10);
   const description = String(raw.description || raw.merchant || 'Transaction').trim().slice(0, 200);
   const category = String(raw.category || (type === 'income' ? 'Salary' : 'Others')).trim();
   const subCategory = String(raw.subCategory || '').trim();

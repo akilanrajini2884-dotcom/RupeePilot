@@ -51,8 +51,9 @@ const corsOptions = {
 };
 
 // CORS & JSON body parsing must run before mounting routes
+// cors() already answers preflight OPTIONS requests. A bare '*' path throws on Express 5
+// (used by the root package / Vercel api/ function), crashing the whole server at import.
 app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 
 // Lightweight keep-alive & health check (works even before DB connects)

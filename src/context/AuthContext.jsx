@@ -61,9 +61,13 @@ export function AuthProvider({ children }) {
       setUser(res.user);
       syncUserPreferences(res.user);
       return res.user;
-    } catch {
-      setAuthToken('');
-      setUser(null);
+    } catch (err) {
+      // Only drop the session when the server actually rejects the token. Network errors or
+      // a cold-starting backend should not silently log the user out.
+      if (err?.status === 401 || err?.status === 403) {
+        setAuthToken('');
+        setUser(null);
+      }
       return null;
     } finally {
       setAuthLoading(false);
