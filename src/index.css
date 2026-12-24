@@ -87,6 +87,33 @@ html.dark {
   }
 }
 
+@layer components {
+  .rp-focus {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C69A3A] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--rp-bg)];
+  }
+
+  .rp-eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-wider text-rp-muted;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rp-rise {
+    animation: rp-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes rp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Custom Forest & Antique Gold range slider */
 input[type='range'] {
   -webkit-appearance: none;
